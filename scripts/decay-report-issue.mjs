@@ -1,20 +1,26 @@
 /**
- * 把 decay-scan 结果汇总到单个跟踪 issue（P0-D2 · 只报不删）
- * 读取 data/decay-report.json（collector/src/decay-cli.ts 产物）
- *  - 有失效条目 → 创建/更新（title 固定的）open issue，覆盖表格
- *  - 覆盖完整且无失效 → 若存在该跟踪 issue 则关闭（不再挂起）
- *  - 部分结果（限流中止/预算耗尽）→ 更新 issue 并**明确标注覆盖度**，绝不关闭
+ * 把 decay-scan 结果汇总到周报 issue + 失效条目移除清单（#394 后续 · 用户决策 2026-11-28）
+ *
+ * 流转（公示一周后删除，绝不误删）：
+ *  - 每周一扫描 → 创建本周新周报（标题带日期）；本周**新发现**的 gone 条目只公示，
+ *    标注「下周确认仍消失后移除」；renamed/archived/forked/dormant 永远只公示（可能仍可用）。
+ *  - 同时把**上份周报**里公示过、且本轮仍为 gone 的条目写入 data/decay-removed.json
+ *    （collector 读取后不再写入这些条目）——即公示满一周才删，且仅限 gone（仓库 404 实锤）。
+ *  - 部分结果（限流/预算耗尽）→ 绝不产出移除清单、绝不关闭任何周报。
+ *  - 新周报创建后关闭其余旧周报 issue（历史归档；删除 issue 需 admin 权限，不自动删）。
+ *
  * 权限：GITHUB_TOKEN（issues: write）
  * 用法：node scripts/decay-report-issue.mjs
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPORT_FILE = join(here, "../data/decay-report.json");
+const REMOVED_FILE = join(here, "../data/decay-removed.json");
 const MARKET_REPO = "2BingLing/dsh-market";
-const TITLE = "🗑️ 失效插件周报（只报不删）";
+const TITLE_PREFIX = "🗑️ 失效插件周报";
 const TOKEN = process.env.GITHUB_TOKEN ?? "";
 
 async function api(path, opts = {}) {
@@ -36,17 +42,33 @@ async function api(path, opts = {}) {
 
 const KIND_ICON = { gone: "🕳️ 已删除", renamed: "🏷️ 已改名", archived: "🗄️ 已归档", forked: "🍴 已成 fork", dormant: "💤 长期停更", error: "⚠️ 探测失败" };
 
-/**
- * 覆盖度是否完整。只有完整覆盖时，"0 条失效"才等价于"目录健康"，
- * 否则（限流中止/部分结果）必须拒绝关闭跟踪 issue——否则就是静默失败。
- */
+/** 覆盖度是否完整。只有完整覆盖时才允许产出移除清单/关闭周报（部分结果 = 静默失败风险）。 */
 function coverageComplete(report) {
   if (report.aborted) return false;
   if (report.probe?.rateLimited || report.probe?.budgetExceeded) return false;
   return true;
 }
 
-function buildBody(report) {
+/** 从上份周报 body 解析「已公示的 gone 条目」（表格行：`| 🕳️ 已删除 | [owner/repo](…) | …`） */
+function parsePublicizedGone(issueBody) {
+  const out = [];
+  for (const m of (issueBody ?? "").matchAll(/^\|\s*🕳️\s*已删除\s*\|\s*\[([\w.-]+)\/([\w.-]+)\]/gm)) {
+    out.push(`${m[1]}/${m[2]}`.toLowerCase());
+  }
+  return out;
+}
+
+/** 读取上份移除清单（仅日志参考；清单每周重新生成，防止「仓库已恢复仍被过滤」的误伤） */
+function readRemovedList() {
+  try {
+    const j = JSON.parse(readFileSync(REMOVED_FILE, "utf8"));
+    return (j.removed ?? []).filter((r) => r.kind === "gone" && r.fullName).map((r) => r.fullName);
+  } catch {
+    return [];
+  }
+}
+
+function buildBody(report, removedNow, publicizedGone) {
   const probe = report.probe;
   const coverage = probe
     ? `探测请求 ${probe.requests} 次 · 已核实 ${probe.resolved}/${report.checked} · 未覆盖 ${probe.unprobed}` +
@@ -61,8 +83,19 @@ function buildBody(report) {
       ]
     : [];
 
+  const sections = [];
+  if (removedNow.length > 0) {
+    sections.push(
+      `## 🗑️ 本轮已从市场移除（公示满一周的消失仓库）`,
+      "",
+      removedNow.map((n) => `- \`${n}\``).join("\n"),
+      "",
+      "> 依据：上周周报已公示 + 本周复查仓库仍 404。数据在下一轮收录跑中不再写入；若仓库恢复，重新收录即可回来。",
+    );
+  }
+
   if (report.findings.length === 0) {
-    return [
+    sections.push(
       coverageComplete(report) ? "## ✅ 本周无失效条目" : "## ⚠️ 本轮未完成有效扫描",
       "",
       `> ${coverage}。`,
@@ -71,32 +104,61 @@ function buildBody(report) {
       coverageComplete(report)
         ? "本轮覆盖完整，目录健康，无需人工处置。"
         : "本轮未能完整覆盖，**不要据此认为目录健康**；下周一自动重扫。",
-    ].join("\n");
+    );
+    return sections.join("\n");
   }
-  const rows = report.findings
-    .map((f) => {
-      const icon = KIND_ICON[f.kind] ?? f.kind;
-      const day = f.days !== null ? `${f.days} 天` : "—";
-      return `| ${icon} | [${f.fullName}](https://github.com/${f.fullName}) | ${f.detail} | ${f.stars} | ${day} |`;
-    })
-    .join("\n");
+
+  const gone = report.findings.filter((f) => f.kind === "gone");
+  const toRemoveNextWeek = gone.filter((f) => publicizedGone.includes(f.fullName.toLowerCase()));
+  const publicizeNow = gone.filter((f) => !publicizedGone.includes(f.fullName.toLowerCase()));
+  const observe = report.findings.filter((f) => f.kind !== "gone");
+
+  const row = (f) => {
+    const icon = KIND_ICON[f.kind] ?? f.kind;
+    const day = f.days !== null ? `${f.days} 天` : "—";
+    return `| ${icon} | [${f.fullName}](https://github.com/${f.fullName}) | ${f.detail} | ${f.stars} | ${day} |`;
+  };
+
+  if (publicizeNow.length > 0) {
+    sections.push(
+      `## ⚠️ 本轮新公示（仓库已消失 ${publicizeNow.length}）`,
+      "",
+      `> 「公示一周」原则：以下条目**下周复查仍消失**才会从市场移除，本周不动。`,
+      "",
+      "| 形态 | 仓库 | 说明 | Stars | 停更 |",
+      "|---|---|---|---|---|",
+      publicizeNow.map(row).join("\n"),
+    );
+  }
+  if (toRemoveNextWeek.length > 0) {
+    sections.push(
+      `## 🗑️ 上周已公示 · 本周确认仍消失（即将移除）`,
+      "",
+      toRemoveNextWeek.map((f) => `- \`${f.fullName}\``).join("\n"),
+      "",
+      "> 下一次收录跑将不再写入这些条目；若仓库恢复，重新收录即可回来。",
+    );
+  }
+  if (observe.length > 0) {
+    sections.push(
+      `## 👀 持续观察（不自动删除）`,
+      "",
+      `> 改名/归档/fork/停更的条目**可能仍可用**，永远只公示不自动删——去留走 [数据修正](https://github.com/2BingLing/dsh-market/issues) 人工通道。`,
+      "",
+      "| 形态 | 仓库 | 说明 | Stars | 停更 |",
+      "|---|---|---|---|---|",
+      observe.map(row).join("\n"),
+    );
+  }
   const byKind = Object.entries(report.byKind)
     .map(([k, n]) => `${KIND_ICON[k] ?? k} ${n}`)
     .join(" · ");
   return [
-    `## ⚠️ 失效插件（需关注 ${report.findings.length}）`,
-    "",
     `> 由 decay-scan 自动生成 · ${report.generatedAt} · ${byKind}`,
     `> ${coverage}`,
     ...partial,
     "",
-    "**原则：扫描只报不删。** 以下条目已失效或停更，请人工在 [DSH Market](https://dsh.market/) 检视后决定「保留历史」还是「从市场移除」；确认移除后可直接改数据或开 [数据修正](https://github.com/2BingLing/dsh-market/issues) issue。",
-    "",
-    "| 形态 | 仓库 | 说明 | Stars | 停更 |",
-    "|---|---|---|---|---|",
-    rows,
-    "",
-    "> 下周一自动刷新此列表。",
+    ...sections,
   ].join("\n");
 }
 
@@ -113,55 +175,48 @@ async function main() {
     process.exit(0); // 无报告不打扰
   }
 
-  // DRY_RUN=1：只把将要提交的 issue 正文打到 stdout，不碰 GitHub（本地校验渲染用）
   if (process.env.DRY_RUN) {
-    console.log(buildBody(report));
-    console.log(`\n--- DRY_RUN · coverageComplete=${coverageComplete(report)} · findings=${report.findings.length} ---`);
+    console.log(buildBody(report, [], []));
+    console.log(`\n--- DRY_RUN · findings=${report.findings.length} ---`);
     return;
   }
 
-  // 查找已存在的跟踪 issue（按标题匹配，不限制 creator——actions bot 的 login 与 app slug 不一致）
-  const list = await api(`/repos/${MARKET_REPO}/issues?state=all&per_page=100`);
-  const existing = Array.isArray(list)
-    ? list.find((i) => i.title === TITLE && !i.pull_request)
-    : null;
+  // 所有 🗑️ 周报（state=all）——最新的一份是「上份周报」，其余旧的待关闭
+  const list = await api(`/repos/${MARKET_REPO}/issues?state=all&per_page=100&sort=created&direction=desc`);
+  const allReports = Array.isArray(list)
+    ? list.filter((i) => i.title.startsWith(TITLE_PREFIX) && !i.pull_request)
+    : [];
+  const lastReport = allReports[0] ?? null;
+  const publicizedGone = lastReport ? parsePublicizedGone(lastReport.body) : [];
 
-  const body = buildBody(report);
+  // 移除清单：本轮 findings 中 gone 且上份周报已公示 → 只信 gone；部分结果绝不产出。
+  // **每周重新生成（不累积）**：仓库恢复 → 下轮 findings 不含它 → 清单不含 → collector
+  // 不再过滤 → 自动重新收录。累积清单会让「恢复的仓库」被永久跳过（误伤）。
+  const removedNow = complete
+    ? report.findings
+        .filter((f) => f.kind === "gone" && publicizedGone.includes(f.fullName.toLowerCase()))
+        .map((f) => ({ fullName: f.fullName, kind: "gone", removedAt: new Date().toISOString() }))
+    : [];
 
-  // 只有「覆盖完整 + 0 失效」才允许关闭跟踪 issue。
-  // 部分结果（限流中止/预算耗尽）绝不能关闭——否则等于把"没扫到"当成"没问题"（旧版静默失败的根源）。
-  if (report.findings.length === 0 && coverageComplete(report)) {
-    if (existing && existing.state === "open") {
-      await api(`/repos/${MARKET_REPO}/issues/${existing.number}`, {
-        method: "PATCH",
-        body: { body, state: "closed" },
-      });
-      console.log(`closed tracking issue #${existing.number}`);
-    } else {
-      console.log("no findings & no open tracking issue → no-op");
-    }
-    return;
-  }
+  writeFileSync(REMOVED_FILE, JSON.stringify({ generatedAt: new Date().toISOString(), removed: removedNow }, null, 2));
+  const prev = readRemovedList();
+  console.log(`decay-removed.json: ${removedNow.length} entries (prev ${prev.length}, +${removedNow.length - prev.length})`);
 
-  if (existing) {
-    await api(`/repos/${MARKET_REPO}/issues/${existing.number}`, {
+  // 每周一条新周报（标题带日期）
+  const dateTag = (report.generatedAt ?? new Date().toISOString()).slice(0, 10);
+  const title = `${TITLE_PREFIX}（${dateTag}）`;
+  const body = buildBody(report, removedNow, publicizedGone);
+  const created = await api(`/repos/${MARKET_REPO}/issues`, { method: "POST", body: { title, body } });
+  console.log(`created weekly report #${created.number} (${title})`);
+
+  // 关闭其余旧周报（历史归档；issue 删除需 admin 权限，不自动删）
+  for (const old of allReports) {
+    if (old.number === created.number || old.state !== "open") continue;
+    await api(`/repos/${MARKET_REPO}/issues/${old.number}`, {
       method: "PATCH",
-      body: { body },
+      body: { state: "closed", state_reason: "completed" },
     });
-    // 若曾被关闭则重开
-    if (existing.state !== "open") {
-      await api(`/repos/${MARKET_REPO}/issues/${existing.number}`, {
-        method: "PATCH",
-        body: { state: "open" },
-      });
-    }
-    console.log(`updated tracking issue #${existing.number} (findings: ${report.findings.length})`);
-  } else {
-    const created = await api(`/repos/${MARKET_REPO}/issues`, {
-      method: "POST",
-      body: { title: TITLE, body },
-    });
-    console.log(`created tracking issue #${created.number} (findings: ${report.findings.length})`);
+    console.log(`closed old report #${old.number}`);
   }
 }
 

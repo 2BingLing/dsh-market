@@ -1135,10 +1135,37 @@ async function main() {
 
   stage("[3.7/5] 整合包收集");
   console.log("[4/5] 生成数据文件...");
+
+  // #394 后续 · decay 移除清单（ Gone 条目公示一周后由 decay 周报产出）：
+  // data/decay-removed.json 只收 kind==='gone'（仓库已 404 实锤——任何渠道都无法
+  // 重新抓到内容），renamed/archived/forked/dormant 一律不动（可能仍可用，公示人工）。
+  // 「公示一周」保障：decay 周报本周发现 gone 只公示，下周一确认仍 gone 且已公示
+  // 才写入此清单——误删保护见 scripts/decay-report-issue.mjs。
+  let decayRemovedIds = new Set<string>();
+  try {
+    const decayFile = readFileSync(join(DATA_DIR, "decay-removed.json"), "utf-8");
+    const decayList = JSON.parse(decayFile) as { removed?: { fullName?: string; kind?: string }[] };
+    for (const r of decayList.removed ?? []) {
+      if (r.kind === "gone" && r.fullName) decayRemovedIds.add(r.fullName.toLowerCase());
+    }
+    if (decayRemovedIds.size > 0) {
+      console.log(`  decay-removed: 跳过 ${decayRemovedIds.size} 个已消失仓库（公示满一周）`);
+    }
+  } catch {
+    /* 无清单 = 无移除 */
+  }
+  const detectedFinal =
+    decayRemovedIds.size > 0
+      ? detected.filter((d) => !decayRemovedIds.has(d.plugin.id.toLowerCase()))
+      : detected;
+  if (detected.length !== detectedFinal.length) {
+    console.log(`  decay 过滤：${detected.length - detectedFinal.length} 条已移除条目不写入本轮数据`);
+  }
+
   const market: MarketData = {
     schemaVersion: 2,
     generatedAt: new Date().toISOString(),
-    plugins: detected.map((d) => d.plugin),
+    plugins: detectedFinal.map((d) => d.plugin),
     packs,
   };
   mkdirSync(DATA_DIR, { recursive: true });

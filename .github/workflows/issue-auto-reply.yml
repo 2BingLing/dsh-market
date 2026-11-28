@@ -17,10 +17,57 @@ jobs:
         with:
           script: |
             const issue = context.payload.issue;
+            const body = issue.body || '';
             const isPack = issue.title.includes('[提交整合包]');
             const isDataFix = issue.title.includes('[数据修正]');
-            const repoUrl = (issue.body || '').match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+/)?.[0] ?? '（未填写）';
-            const body = isPack ? [
+
+            // ── #380 后续 · 模板占位投稿检测：标题保持模板默认「插件名称」，且正文
+            // 没有任何真实仓库链接（占位符示例 owner/repo 除外）→ 提醒并回绝关闭。
+            // 误判保护：只要正文出现其他真实仓库 URL（非模板示例 owner/repo）就走正常流程。
+            const TEMPLATE_TITLE = /(?:提交插件|提交整合包)\]\s*插件名称\s*$/;
+            const realRepoUrl = (body.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+/g) || [])
+              .find((u) => !/github\.com\/owner\/repo/i.test(u));
+            const isTemplateSubmission = TEMPLATE_TITLE.test(issue.title) && !realRepoUrl;
+
+            if (isTemplateSubmission) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: [
+                  `> ⚙️ **自动回复** · DSH Market Bot`,
+                  ``,
+                  `⚠️ 检测到本 issue 是**未填写的模板**（标题仍是占位符「插件名称」，正文没有真实仓库地址），无法进入收录流程。`,
+                  ``,
+                  `**如何正确提交**：重新打开一个 [插件提交 issue](https://github.com/2BingLing/dsh-market/issues/new?template=submit_plugin.md)，`,
+                  `把标题里的「插件名称」改成插件名，并把 **GitHub 仓库地址** 一行填成真实仓库（如 \`https://github.com/your-name/your-repo\`）。`,
+                  ``,
+                  `本 issue 将关闭；填写好真实仓库后重新提交即可，自动收录管道会尽快处理。`,
+                ].join('\n'),
+              });
+              try {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  labels: ["invalid"],
+                });
+              } catch (e) {
+                console.log("add label 失败:", e.message);
+              }
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: "closed",
+                state_reason: "not_planned",
+              });
+              console.log(`template submission detected → replied + closed #${issue.number}`);
+              return;
+            }
+
+            const repoUrl = body.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+/)?.[0] ?? '（未填写）';
+            const bodyText = isPack ? [
               `> ⚙️ **自动回复** · DSH Market Bot`,
               ``,
               `📦 已收到你的整合包提交！`,
@@ -51,7 +98,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: issue.number,
-              body,
+              body: bodyText,
             });
             // 识别为插件提交 → 自动补 submission 标签（collector 的收录扫描依赖 label/标题前缀；
             // 作者编辑标题去前缀后 label 依然保留，确保提交必进收录管道）

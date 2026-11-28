@@ -10,7 +10,9 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  # contents: write —— #394 后续：公示一周后的消失仓库写入 data/decay-removed.json
+  # 并 commit（每日收录跑读取它跳过失效条目）；issues: write —— 周报滚动
+  contents: write
   issues: write
 
 concurrency:
@@ -54,8 +56,24 @@ jobs:
 
       # always()：哪怕探测层失败/部分结果，也要把"覆盖度 + 未核实条目"写进跟踪 issue。
       # 不这么写就会出现"job 挂了但没人知道目录里已经烂了"的静默失败（旧版正是如此）。
-      - name: 汇总到跟踪 issue（只报不删；全部健康则关闭）
+      - name: 汇总到周报（滚动公示 + 公示满一周的消失仓库写移除清单）
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/decay-report-issue.mjs
+
+      # decay-removed.json（公示满一周的 gone 条目）commit 回 master，供每日收录跑过滤
+      - name: 提交移除清单
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ ! -f data/decay-removed.json ]; then
+            echo "no decay-removed.json produced (no report)"; exit 0
+          fi
+          git add data/decay-removed.json
+          if git diff --cached --quiet -- data/decay-removed.json; then
+            echo "decay-removed.json unchanged"; exit 0
+          fi
+          git commit -m "decay: 更新失效条目移除清单（公示满一周的消失仓库）"
+          git pull --rebase origin master && git push
