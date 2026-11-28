@@ -124,6 +124,38 @@ export function extractSubdirHints(text: string): string[] {
   return out;
 }
 
+/** #380 · 从投稿正文中的 GitHub URL 提取子目录 hint（作者不写反引号路径、只贴
+ *  「插件目录：github.com/<o>/<r>/tree/main/<path>」链接时的信号来源）。
+ *  仅接受指向投稿仓库本身的 URL：tree/<branch>/<path> 取整 path；
+ *  blob/<branch>/<path> 若指向插件标记文件（package.json / cordis.patch.yml 等）
+ *  取其所在目录，其余文件路径跳过（噪声无价值）。 */
+const PLUGIN_MARKER_FILES = /^(package\.json|cordis\.patch\.yml|dsh\.profile(\.yml)?|dsh-manifest\.json|dsh\.plugin\.json)$/i;
+
+export function extractSubdirHintsFromUrls(text: string, fullName: string): string[] {
+  const out: string[] = [];
+  const target = fullName.toLowerCase();
+  for (const m of text.matchAll(
+    /github\.com\/([\w.-]+)\/([\w.-]+)\/(?:tree|blob)\/[^/\s]+\/([\w./-]+)/g,
+  )) {
+    const [, owner, repo, rawPath] = m;
+    if (`${owner}/${repo}`.toLowerCase() !== target) continue;
+    if (rawPath.includes("..")) continue;
+    const isBlob = /\/blob\//.test(m[0]);
+    let p = rawPath.replace(/\/+$/, "");
+    if (!p) continue;
+    if (isBlob) {
+      // blob 指向插件标记文件 → 取所在目录；指向别的文件（截图/文档）→ 跳过
+      const slash = p.lastIndexOf("/");
+      const file = slash === -1 ? p : p.slice(slash + 1);
+      if (!PLUGIN_MARKER_FILES.test(file)) continue;
+      p = slash === -1 ? "" : p.slice(0, slash);
+    }
+    if (!p || p.includes("..")) continue;
+    if (!out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
 /** #311 · 批量收录申请：从编号清单（`1. dsh-xxx — 简介`）提取包名，
  *  结合 owner 构造 owner/repo 候选。owner 来源：正文里的 github.com/<owner>
  *  （批量提交常只给一个主页链接），否则 issue 作者 login。
@@ -182,8 +214,12 @@ async function fetchSubmissionReposBy(
         if (!meta.issueNumbers.includes(issue.number)) meta.issueNumbers.push(issue.number);
         meta.introByAuthor = meta.introByAuthor ?? introByAuthor;
         meta.corrections = mergeCorrections(meta.corrections, corrections);
-        if (subdirHints.length) {
-          meta.subdirHints = [...new Set([...(meta.subdirHints ?? []), ...subdirHints])];
+        // #380 · 正文里的 GitHub URL 子目录线索（tree/blob 链接）按 repo 逐个提取——
+        // 只认指向该 repo 自身的 URL，与其他仓库的链接区分
+        const urlHints = extractSubdirHintsFromUrls(text, fn);
+        const allHints = [...new Set([...subdirHints, ...urlHints])];
+        if (allHints.length) {
+          meta.subdirHints = [...new Set([...(meta.subdirHints ?? []), ...allHints])];
         }
         out.set(fn, meta);
       }
