@@ -1,50 +1,23 @@
 {
-  "generatedAt": "2026-11-28T03:04:22.602Z",
+  "generatedAt": "2026-11-29T01:30:01.403Z",
   "replies": [
     {
       "issueNumbers": [
-        455
+        457
       ],
-      "fullName": "EternalNight996/memory-eternal",
-      "type": "cordis-plugin",
-      "stars": 232,
-      "score": 89
-    },
-    {
-      "issueNumbers": [
-        454
-      ],
-      "fullName": "him-steve/dsh-memora",
+      "fullName": "snow-quant-agent/Superagent",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 57
     },
     {
       "issueNumbers": [
-        442
+        456
       ],
-      "fullName": "zhiyuanvision-lang/InkMap",
+      "fullName": "ayuanxx-max/dsh-session-accordion",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 56
-    },
-    {
-      "issueNumbers": [
-        453
-      ],
-      "fullName": "Cyrus0719/dsh-pet-remielle",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
-    },
-    {
-      "issueNumbers": [
-        444
-      ],
-      "fullName": "SPYfighting/dsh-science-review",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
+      "stars": 4,
+      "score": 58
     }
   ]
 }
