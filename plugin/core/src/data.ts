@@ -3,9 +3,10 @@
  * 纯 Node 实现（global fetch，Node 18+）。
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import type { DshPack, MarketData } from "@dsh-market/schema";
-import { withMirrors } from "./config.js";
+import { DEFAULT_LITE_URL, DEFAULT_REMOTE_URL, MIRROR_BASES, withMirrors } from "./config.js";
 import type { ResolvedConfig } from "./config.js";
 
 const CACHE_FILE = "plugins-cache.json";
@@ -40,8 +41,27 @@ function remoteCandidates(cfg: ResolvedConfig): string[] {
   const remembered = resolvedRemoteUrls.get(cfg);
   if (remembered !== undefined) return [remembered];
   const { liteUrl, remoteUrl } = cfg;
+  // #394 后续 · gz 候选优先：lite 原始文件已超 jsDelivr 20MB 限制被拒发，
+  // .gz（~4.5MB）从镜像可靠拉取且传输快 5 倍。gz 只为默认 Pages 地址套发
+  //（自建/自定义源由使用方自行决定是否提供 .gz）
+  const liteGz = liteUrl && liteUrl !== remoteUrl ? withMirrorsGz(liteUrl) : [];
+  const fullGz = withMirrorsGz(remoteUrl);
   const lite = liteUrl && liteUrl !== remoteUrl ? withMirrors(liteUrl) : [];
-  return [...new Set([...lite, ...withMirrors(remoteUrl)])];
+  return [
+    ...new Set([
+      ...liteGz.filter((u) => u.endsWith(".gz")),
+      ...fullGz.filter((u) => u.endsWith(".gz")),
+      ...lite,
+      ...withMirrors(remoteUrl),
+    ]),
+  ];
+}
+
+/** withMirrors 的 gz 变体：为镜像候选追加 .gz 版本（自定域名/自建源只保留原样） */
+function withMirrorsGz(url: string): string[] {
+  if (url !== DEFAULT_REMOTE_URL && url !== DEFAULT_LITE_URL) return [url];
+  const file = url.split("/").pop()!;
+  return [`${url}.gz`, ...MIRROR_BASES.map((b) => `${b}/${file}.gz`), ...withMirrors(url)];
 }
 
 /**
@@ -69,7 +89,7 @@ async function tryFetchCandidates(
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
       if (!res.ok) continue;
-      const data = (await res.json()) as MarketData;
+      const data = await parseMarketBody(res);
       resolvedRemoteUrls.set(cfg, url);
       return { data, url };
     } catch {
@@ -77,6 +97,20 @@ async function tryFetchCandidates(
     }
   }
   return null;
+}
+
+/**
+ * 解析市场数据响应，透明支持 gzip（#394 后续 · 分发层修复）：
+ * 数据条目增长到 25k+ 后 lite 原始文件 22.6MB **超过 jsDelivr 单文件 20MB 硬限制**，
+ * 国内镜像直接拒发（2026-11-20 起用户拉不到任何新数据，新收录投稿全部「看不见」）。
+ * 修复 = collector 额外产出 `.json.gz`（~4.5MB），加载链优先走 gz；此处按魔数
+ * （1f 8b）识别并 gunzip 后再 parse，普通 JSON 响应不受影响。
+ */
+async function parseMarketBody(res: Response): Promise<MarketData> {
+  const buf = Buffer.from(await res.arrayBuffer());
+  const isGzip = buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+  const text = isGzip ? gunzipSync(buf).toString("utf8") : buf.toString("utf8");
+  return JSON.parse(text) as MarketData;
 }
 
 /** 拉取市场数据（远程优先，失败逐级降级：本地文件 → 磁盘缓存） */

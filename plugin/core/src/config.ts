@@ -11,14 +11,14 @@ import type { CoreConfig, GitHubBinding, UserProfile } from "./types.js";
 // github.io 不再直接 200——Pages 会 301 到 http://dsh.market（明文 http + 国内无加速，
 // 实测 9KB 404 都要 20s+）。因此 data.ts 的取数候选必须带上 jsDelivr 镜像兜底，
 // 这里只保留默认地址与镜像基座两个事实来源；宣传链接（README/issue 回复）用 dsh.market。
-const DEFAULT_REMOTE_URL =
+export const DEFAULT_REMOTE_URL =
   "https://2bingling.github.io/dsh-market/plugins.json";
 
 // 瘦身索引：collector 额外产出的 plugins-lite.json，只保留插件端真正读取的字段
 // （去掉 readmeSummary / topics / score.breakdown / score.explanation 等，
 //  gzip 传输量约降到全量的 43%）。插件端优先取它，404 时自动回退全量索引——
 //  这样在数据管道尚未产出该文件时也不会把插件打挂。
-const DEFAULT_LITE_URL =
+export const DEFAULT_LITE_URL =
   "https://2bingling.github.io/dsh-market/plugins-lite.json";
 
 /**

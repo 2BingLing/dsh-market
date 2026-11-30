@@ -65,7 +65,7 @@ describe("loadMarketData · 缓存优先", () => {
     const spy = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => fresh,
+      json: async () => fresh, arrayBuffer: async () => Buffer.from(JSON.stringify(fresh)),
     })) as unknown as typeof fetch;
     const restore = withFetch(spy);
     try {
@@ -93,7 +93,7 @@ describe("loadMarketData · 缓存优先", () => {
     const spy = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => market,
+      json: async () => market, arrayBuffer: async () => Buffer.from(JSON.stringify(market)),
     })) as unknown as typeof fetch;
     const restore = withFetch(spy);
     try {
@@ -116,7 +116,7 @@ describe("loadMarketData · 缓存优先", () => {
     const urls: string[] = [];
     const spy = vi.fn(async (u: string) => {
       urls.push(String(u));
-      return { ok: true, status: 200, json: async () => market };
+      return { ok: true, status: 200, json: async () => market, arrayBuffer: async () => Buffer.from(JSON.stringify(market)) } as unknown as Response;
     }) as unknown as typeof fetch;
     const restore = withFetch(spy);
     try {
@@ -139,7 +139,12 @@ describe("loadMarketData · 缓存优先", () => {
     const spy = vi.fn(async (u: string) => {
       urls.push(String(u));
       const notFound = String(u).includes("lite");
-      return { ok: !notFound, status: notFound ? 404 : 200, json: async () => market };
+      return {
+        ok: !notFound,
+        status: notFound ? 404 : 200,
+        json: async () => market,
+        arrayBuffer: async () => Buffer.from(JSON.stringify(market)),
+      };
     }) as unknown as typeof fetch;
     const restore = withFetch(spy);
     try {

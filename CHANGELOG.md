@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### 插件端（`@dsh-market/plugin@0.4.25` / `@dsh-market/core@0.4.21`）
+
+**FIX（分发层）：数据超 jsDelivr 20MB 限制——国内镜像拒发，新收录投稿全部「看不见」**
+
+- **现象**：用户报告「正常投稿都没被收录」。排查证实**收录管道完全正常**（11-30 run success，modlens/modsearch/FinShield/Superagent/dsh-brand-define 等 8 个投稿**全部已在数据中**），坏在分发：lite 数据 11-20 起突破 jsDelivr 单文件 **20MB 硬限制**（今日 22.6MB / 25604 条），**国内镜像直接拒发**（实测报 `File size exceeded 20 MB`）——走镜像的用户拉到的数据停在 11-19，之后所有新收录在面板上不可见。
+- **修复**：
+  - **collector 额外产出 gzip 版**：`plugins-lite.json.gz`（~4.5MB）与 `plugins.json.gz`（~18MB）——jsDelivr 限制按原始文件大小计，gz 文件轻松通过且传输快 5 倍；
+  - **core 加载链 gz 优先**：候选顺序 = `lite.gz → full.gz → lite → full`，`parseMarketBody` 按魔数（1f 8b）透明解压，普通 JSON 响应不受影响；自建/自定义数据源不强制 gz（由使用方自行提供）。
+  - 数据条目 25604 条全部唯一（无重复收录），增长为真实生态扩张；lite 字段裁剪判据（插件端零访问）未变。
+- 测试：core data 三件套 12/12（gzip 解析、gz 候选顺序、镜像回退）；ui 契约 8/8；双端 tsc 干净。ui 0.4.25 抬 core 下限 `^0.4.21`。
+
 ### 插件端（`@dsh-market/plugin@0.4.24` / `@dsh-market/core@0.4.20`）
 
 **FIX：scope 包已装检测失效（#408，router/installer 同 #406 家族）**

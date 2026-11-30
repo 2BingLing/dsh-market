@@ -19,7 +19,7 @@ describe("fetchMarketData", () => {
     const ok = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => market,
+      json: async () => market, arrayBuffer: async () => Buffer.from(JSON.stringify(market)),
     })) as unknown as typeof fetch;
     const r = await fetchMarketDataWith(cfg, ok);
     expect(r.source).toBe("remote");

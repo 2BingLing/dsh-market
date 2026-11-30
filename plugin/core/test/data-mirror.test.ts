@@ -33,7 +33,12 @@ function urlRoutedFetch(routes: Route[]) {
     attempted.push(url);
     const hit = routes.find((r) => url.includes(r.match));
     if (!hit || !hit.ok) throw new Error(`blocked: ${url}`);
-    return { ok: true, status: 200, json: async () => hit.body ?? market } as unknown as Response;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => hit.body ?? market,
+      arrayBuffer: async () => Buffer.from(JSON.stringify(hit.body ?? market)),
+    } as unknown as Response;
   }) as unknown as typeof fetch;
   return { impl, attempted };
 }

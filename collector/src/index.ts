@@ -7,6 +7,7 @@
  */
 
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { DshPlugin, DshPack, MarketData } from "@dsh-market/schema";
@@ -1170,11 +1171,16 @@ async function main() {
   };
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(join(DATA_DIR, "plugins.json"), JSON.stringify(market, null, 2), "utf-8");
+  // full 的 gz 兜底（~18MB < 20MB），供需要全量数据的消费方走镜像
+  writeFileSync(join(DATA_DIR, "plugins.json.gz"), gzipSync(Buffer.from(JSON.stringify(market, null, 2), "utf-8")), "utf-8");
   // 瘦身索引：插件端只需要一部分字段，全量索引 gzip 已 ~2.8 MB，插件端每个进程首次
   // 打开面板都要拉一遍（实测 6-8s）。这里额外产出一份裁剪版供插件端优先使用
   // （缺字段判据与安全网见 plugin/core/src/lite.ts）。Web 端仍读全量 plugins.json。
   const lite = toLiteMarketData(market);
   writeFileSync(join(DATA_DIR, "plugins-lite.json"), JSON.stringify(lite), "utf-8");
+  // #394 后续 · gzip 版：lite 已超 jsDelivr 单文件 20MB 限制（2026-11-20 起镜像拒发，
+  //  用户拉不到新数据）。gz ~4.5MB 优先候选，插件端 data.ts 按魔数透明解压。
+  writeFileSync(join(DATA_DIR, "plugins-lite.json.gz"), gzipSync(Buffer.from(JSON.stringify(lite), "utf-8")), "utf-8");
   console.log(
     `  plugins-lite.json: ${lite.plugins.length} plugins` +
       `（${(JSON.stringify(lite).length / 1048576).toFixed(2)} MB vs 全量 ${(JSON.stringify(market).length / 1048576).toFixed(2)} MB）`
