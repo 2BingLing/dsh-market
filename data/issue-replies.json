@@ -1,15 +1,6 @@
 {
-  "generatedAt": "2026-12-01T10:08:56.968Z",
+  "generatedAt": "2026-12-01T10:44:36.913Z",
   "replies": [
-    {
-      "issueNumbers": [
-        471
-      ],
-      "fullName": "nathanbk/dsh-bk-dream",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
-    },
     {
       "issueNumbers": [
         472
@@ -18,6 +9,15 @@
       "type": "cordis-plugin",
       "stars": 4,
       "score": 58
+    },
+    {
+      "issueNumbers": [
+        471
+      ],
+      "fullName": "nathanbk/dsh-bk-dream",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
     },
     {
       "issueNumbers": [
@@ -39,21 +39,21 @@
     },
     {
       "issueNumbers": [
-        466
-      ],
-      "fullName": "xlcongi/fee-attribution-mcp",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 32
-    },
-    {
-      "issueNumbers": [
         467
       ],
       "fullName": "UltraREX/dsh-chat-cost",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 27
+    },
+    {
+      "issueNumbers": [
+        466
+      ],
+      "fullName": "xlcongi/fee-attribution-mcp",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 32
     }
   ]
 }
