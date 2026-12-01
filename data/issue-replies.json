@@ -1,45 +1,18 @@
 {
-  "generatedAt": "2026-11-30T05:18:02.900Z",
+  "generatedAt": "2026-12-01T10:08:56.968Z",
   "replies": [
     {
       "issueNumbers": [
-        464
+        471
       ],
-      "fullName": "OakcoderX/solopup-memory",
+      "fullName": "nathanbk/dsh-bk-dream",
       "type": "cordis-plugin",
-      "stars": 2,
-      "score": null
+      "stars": 0,
+      "score": 37
     },
     {
       "issueNumbers": [
-        465
-      ],
-      "fullName": "Duoasa/DSH-to-Figma",
-      "type": "cordis-plugin",
-      "stars": 117,
-      "score": 84
-    },
-    {
-      "issueNumbers": [
-        462
-      ],
-      "fullName": "miuiadmin/dsh-berrycode",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 54
-    },
-    {
-      "issueNumbers": [
-        463
-      ],
-      "fullName": "erinwangstudio-art/dsh-brand-define",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 51
-    },
-    {
-      "issueNumbers": [
-        460
+        472
       ],
       "fullName": "ayuanxx-max/dsh-session-accordion",
       "type": "cordis-plugin",
@@ -48,30 +21,39 @@
     },
     {
       "issueNumbers": [
-        461
+        468
       ],
-      "fullName": "Luckyre/dsh-trae-pat-pool",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 55
-    },
-    {
-      "issueNumbers": [
-        458
-      ],
-      "fullName": "stallenlu/dsh-muchong",
+      "fullName": "mbcc5732/dsh-screenshot",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 30
+      "score": 38
     },
     {
       "issueNumbers": [
-        459
+        469
       ],
-      "fullName": "Pasumao/dsh-plugin-agentos",
+      "fullName": "mbcc5732/dsh-voice-space",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 36
+    },
+    {
+      "issueNumbers": [
+        466
+      ],
+      "fullName": "xlcongi/fee-attribution-mcp",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 32
+    },
+    {
+      "issueNumbers": [
+        467
+      ],
+      "fullName": "UltraREX/dsh-chat-cost",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 27
     }
   ]
 }
