@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T16:48:48.975Z",
+  "generatedAt": "2026-12-02T17:31:24.313Z",
   "replies": [
     {
       "issueNumbers": [
@@ -8,16 +8,25 @@
       "fullName": "LarryE135/dsh-flash-presets",
       "type": "cordis-plugin",
       "stars": 251,
-      "score": 89
+      "score": 88
     },
     {
       "issueNumbers": [
-        477
+        479
       ],
-      "fullName": "Daaaaavid-zhou/dsh-Mac-island",
+      "fullName": "oceanz0312/dsh-lovideo",
       "type": "cordis-plugin",
-      "stars": 2,
-      "score": 61
+      "stars": 3,
+      "score": 56
+    },
+    {
+      "issueNumbers": [
+        473
+      ],
+      "fullName": "write31bug/dsh-token-usage-board",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 35
     },
     {
       "issueNumbers": [
@@ -30,12 +39,12 @@
     },
     {
       "issueNumbers": [
-        473
+        477
       ],
-      "fullName": "write31bug/dsh-token-usage-board",
+      "fullName": "Daaaaavid-zhou/dsh-Mac-island",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
+      "stars": 2,
+      "score": 61
     }
   ]
 }
