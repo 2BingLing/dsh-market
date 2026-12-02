@@ -83,6 +83,44 @@ describe("extractCorrections · 简介/文案", () => {
   });
 });
 
+describe("extractCorrections · 中文标签", () => {
+  it("标签：... → tagsZh（/、,，分隔）", () => {
+    expect(extractCorrections("标签：交互体验 / 效率提升 / 状态监控 / 文件管理").tagsZh).toEqual([
+      "交互体验",
+      "效率提升",
+      "状态监控",
+      "文件管理",
+    ]);
+    expect(extractCorrections("标签：交互体验、效率提升，状态监控/文件管理").tagsZh).toEqual([
+      "交互体验",
+      "效率提升",
+      "状态监控",
+      "文件管理",
+    ]);
+  });
+
+  it("支持列表前缀和 **标签** 加粗，去重并忽略英文标签", () => {
+    const c = extractCorrections("- **标签**：交互体验 / 效率提升 / 交互体验 / productivity");
+    expect(c.tagsZh).toEqual(["交互体验", "效率提升"]);
+  });
+
+  it("没有标签字段 / 全是英文 / 清空词 → undefined", () => {
+    expect(extractCorrections("简介：新的简介").tagsZh).toBeUndefined();
+    expect(extractCorrections("标签：productivity / tools").tagsZh).toBeUndefined();
+    expect(extractCorrections("标签：无").tagsZh).toBeUndefined();
+  });
+
+  it("最多保留 5 个", () => {
+    expect(extractCorrections("标签：一 / 二 / 三 / 四 / 五 / 六").tagsZh).toEqual([
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+    ]);
+  });
+});
+
 describe("mergeCorrections", () => {
   it("后到 issue 覆盖先到（含 null 清空）", () => {
     const m = mergeCorrections({ introByAuthor: "旧自述" }, { introByAuthor: null });
@@ -90,6 +128,11 @@ describe("mergeCorrections", () => {
     expect(
       mergeCorrections({ introByAuthor: "旧自述" }, { descriptionZh: "新简介" })?.descriptionZh
     ).toBe("新简介");
+  });
+  it("中文标签后到覆盖先到", () => {
+    expect(
+      mergeCorrections({ tagsZh: ["娱乐互动"] }, { tagsZh: ["交互体验", "效率提升"] })?.tagsZh
+    ).toEqual(["交互体验", "效率提升"]);
   });
   it("安装命令后到覆盖先到", () => {
     const m = mergeCorrections(
