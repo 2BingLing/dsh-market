@@ -109,6 +109,25 @@ interface Detected {
   hasSkillMd: boolean;
 }
 
+/**
+ * 应用 `[数据修正]` 的中文标签覆盖（#474）：去掉旧中文标签，保留英文 topics，
+ * 再按作者给定顺序追加；在写 zhCache 前和标签归一化后各调用一次。
+ */
+function applyTagCorrections(detected: Detected[]): number {
+  let changed = 0;
+  for (const d of detected) {
+    const tagsZh = d.candidate.corrections?.tagsZh;
+    if (!tagsZh?.length) continue;
+    const english = d.plugin.tags.filter((t) => !/[一-鿿]/.test(t));
+    const next = [...new Set([...english, ...tagsZh])];
+    if (next.length !== d.plugin.tags.length || next.some((t, i) => t !== d.plugin.tags[i])) {
+      d.plugin.tags = next;
+      changed++;
+    }
+  }
+  return changed;
+}
+
 /** 读取上次生成的中文数据（增量：只翻译缺失的插件） */
 function loadPreviousZh(): Map<string, { descriptionZh: string | null; tagsZh: string[] }> {
   try {
@@ -1012,6 +1031,8 @@ async function main() {
       5 // LLM 并发保守
     );
     console.log(`  translated: ${translated}, failed: ${pending.length - translated}`);
+    // 数据修正：先覆盖中文标签，保证下面写回的 zhCache 也是修正后的 tagsZh
+    applyTagCorrections(detected);
     // A：把本次全部中文简介写回持久化缓存（新翻译 + 复用 + 播种）+ 摘要指纹，跨天累积
     for (const d of detected) {
       if (d.plugin.descriptionZh) {
@@ -1026,6 +1047,7 @@ async function main() {
     saveZhCache(zhCache);
   } else {
     console.log("  未配置 DEEPSEEK_API_KEY，跳过中文化（仅保留英文）");
+    applyTagCorrections(detected);
   }
 
   stage("[3.5/5] 中文化");
@@ -1071,6 +1093,10 @@ async function main() {
   } else {
     console.log("  跳过（无 API key）");
   }
+
+  // 标签归一化可能合并/改写过修正标签，最终输出前再覆盖一次（#474）
+  const tagFixCount = applyTagCorrections(detected);
+  if (tagFixCount > 0) console.log(`  数据修正标签：${tagFixCount} 个插件`);
 
   stage("[3.6/5] 标签归一化");
   console.log("[3.7/5] 整合包收集...");

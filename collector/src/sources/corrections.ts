@@ -1,11 +1,12 @@
 /**
  * 数据修正检测：解析 `[数据修正]` issue 正文 → 结构化修正指令
  *
- * 已收录插件用 `[数据修正]` issue 修正数据，支持三类：
+ * 已收录插件用 `[数据修正]` issue 修正数据，支持四类：
  *   - 作者自述：方括号自由书写（无需前置字段名，兼容 #135 的自由叙事写法），
  *     `作者自述：无/删除/清除/清空/去掉` 显式清空已收录自述（作者无法删除的取舍，见 PR #136）
  *   - 简介/文案：`简介：`/`一句话简介：`/`修正简介：`/`描述：`/`文案：` 后文本 → 覆盖中文简介 descriptionZh
  *   - 安装命令：`安装命令：`/`安装：` 后文本（或 ```sh 代码块）→ 覆盖 install.commands
+ *   - 中文标签：`标签：` 后单行，按 /、,， 分隔，最多 5 个 → 覆盖旧中文标签（保留英文 topics，见 #474）
  * 类型等复杂修正：README/CONTRIBUTING 注明建议直接重提 [提交插件] issue
  */
 export interface DataCorrections {
@@ -15,6 +16,8 @@ export interface DataCorrections {
   descriptionZh?: string;
   /** 安装命令修正（写入 install.commands） */
   installCommands?: string[];
+  /** 中文功能标签修正（覆盖旧中文标签；英文 topics 保留） */
+  tagsZh?: string[];
 }
 
 /** `[数据修正]` 标题前缀（与 SUBMISSION_TITLE_RE 中该分支保持同一口径） */
@@ -33,6 +36,8 @@ const BRACKET_RE = /\[([\s\S]*?)\]/g;
 /** 安装命令：优先取 ```sh / ```bash 代码块，其次 `安装命令：`/`安装：` 单行 */
 const INSTALL_BLOCK_RE = /```(?:sh|bash|shell)\s*\n([\s\S]*?)```/g;
 const INSTALL_LINE_RE = /(?:安装命令|安装)\s*\*{0,2}\s*[：:]\s*([^\n\r]+)/;
+/** 中文标签：`标签：` / `**标签**：` 后单行（可带列表前缀） */
+const LABELED_TAGS_RE = /(?:^|\n)\s*(?:[-*+]\s+)?(?:\*\*)?标签(?:\*\*)?\s*[：:]\s*([^\n\r]+)/;
 
 const FULLNAME_RE = /\b([A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*)\b/g;
 
@@ -79,6 +84,23 @@ function extractDescriptionZh(body: string): string | undefined {
   const p = withoutIntro.match(LABELED_DESC_PLAIN_RE);
   const t = clean(p?.[1] ?? "");
   return t || undefined;
+}
+
+/** 提取中文标签修正：单行、最多 5 个，必须含中文；用于覆盖旧中文标签 */
+function extractTagsZh(body: string): string[] | undefined {
+  const line = body.match(LABELED_TAGS_RE)?.[1];
+  if (!line) return undefined;
+  const tags: string[] = [];
+  for (const raw of line.split(/[\/、,，]/)) {
+    const t = clean(raw)
+      .replace(/^[`"'\[【]+|[`"'\]】]+$/g, "")
+      .replace(/[。；;]+$/, "")
+      .trim();
+    if (!t || t.length > 16 || /^(无|删除|清除|清空|去掉)$/.test(t)) continue;
+    if (!/[\u4e00-\u9fff]/.test(t)) continue;
+    if (!tags.includes(t)) tags.push(t);
+  }
+  return tags.length > 0 ? tags.slice(0, 5) : undefined;
 }
 
 /** 提取安装命令修正：有效命令行需含包管理器/插件安装特征，避免把说明文本当命令 */
@@ -141,6 +163,8 @@ export function extractCorrections(body: string | null): DataCorrections {
   if (desc) corr.descriptionZh = desc;
   const cmds = extractInstallCommands(body);
   if (cmds) corr.installCommands = cmds;
+  const tagsZh = extractTagsZh(body);
+  if (tagsZh) corr.tagsZh = tagsZh;
   return corr;
 }
 
@@ -153,7 +177,8 @@ export function mergeCorrections(
     !next ||
     (next.introByAuthor === undefined &&
       next.descriptionZh === undefined &&
-      next.installCommands === undefined)
+      next.installCommands === undefined &&
+      next.tagsZh === undefined)
   ) {
     return base;
   }
@@ -162,6 +187,7 @@ export function mergeCorrections(
       next.introByAuthor !== undefined ? next.introByAuthor : base?.introByAuthor,
     descriptionZh: next.descriptionZh ?? base?.descriptionZh,
     installCommands: next.installCommands ?? base?.installCommands,
+    tagsZh: next.tagsZh ?? base?.tagsZh,
   };
   return out;
 }
