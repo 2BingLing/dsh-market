@@ -1,59 +1,41 @@
 {
-  "generatedAt": "2026-12-01T10:44:36.913Z",
+  "generatedAt": "2026-12-02T16:48:48.975Z",
   "replies": [
     {
       "issueNumbers": [
-        472
+        475
       ],
-      "fullName": "ayuanxx-max/dsh-session-accordion",
+      "fullName": "LarryE135/dsh-flash-presets",
       "type": "cordis-plugin",
-      "stars": 4,
-      "score": 58
+      "stars": 251,
+      "score": 89
     },
     {
       "issueNumbers": [
-        471
+        477
       ],
-      "fullName": "nathanbk/dsh-bk-dream",
+      "fullName": "Daaaaavid-zhou/dsh-Mac-island",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
+      "stars": 2,
+      "score": 61
     },
     {
       "issueNumbers": [
-        468
+        478
       ],
-      "fullName": "mbcc5732/dsh-screenshot",
+      "fullName": "zhiyuanvision-lang/ClaimDiff",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 38
+      "score": 39
     },
     {
       "issueNumbers": [
-        469
+        473
       ],
-      "fullName": "mbcc5732/dsh-voice-space",
+      "fullName": "write31bug/dsh-token-usage-board",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        467
-      ],
-      "fullName": "UltraREX/dsh-chat-cost",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 27
-    },
-    {
-      "issueNumbers": [
-        466
-      ],
-      "fullName": "xlcongi/fee-attribution-mcp",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 32
+      "score": 35
     }
   ]
 }
