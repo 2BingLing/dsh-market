@@ -1,50 +1,14 @@
 {
-  "generatedAt": "2026-12-02T17:31:24.313Z",
+  "generatedAt": "2026-12-03T21:22:07.379Z",
   "replies": [
     {
       "issueNumbers": [
-        475
+        480
       ],
-      "fullName": "LarryE135/dsh-flash-presets",
-      "type": "cordis-plugin",
-      "stars": 251,
-      "score": 88
-    },
-    {
-      "issueNumbers": [
-        479
-      ],
-      "fullName": "oceanz0312/dsh-lovideo",
-      "type": "cordis-plugin",
-      "stars": 3,
-      "score": 56
-    },
-    {
-      "issueNumbers": [
-        473
-      ],
-      "fullName": "write31bug/dsh-token-usage-board",
+      "fullName": "xlcongi/fee-attribution-mcp",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 35
-    },
-    {
-      "issueNumbers": [
-        478
-      ],
-      "fullName": "zhiyuanvision-lang/ClaimDiff",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 39
-    },
-    {
-      "issueNumbers": [
-        477
-      ],
-      "fullName": "Daaaaavid-zhou/dsh-Mac-island",
-      "type": "cordis-plugin",
-      "stars": 2,
-      "score": 61
+      "score": 32
     }
   ]
 }
