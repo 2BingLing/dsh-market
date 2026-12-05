@@ -1,14 +1,23 @@
 {
-  "generatedAt": "2026-12-03T21:22:07.379Z",
+  "generatedAt": "2026-12-05T01:52:42.087Z",
   "replies": [
     {
       "issueNumbers": [
-        480
+        481
       ],
-      "fullName": "xlcongi/fee-attribution-mcp",
+      "fullName": "zhiyuanvision-lang/BothPage",
+      "type": "cordis-plugin",
+      "stars": 4,
+      "score": 80
+    },
+    {
+      "issueNumbers": [
+        482
+      ],
+      "fullName": "xkzdwb/DSH-SkillDaily-WhenMorningComes",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 32
+      "score": 27
     }
   ]
 }
