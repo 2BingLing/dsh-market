@@ -72,6 +72,9 @@ export default function App() {
   const [nav, setNav] = useState<NavKey>("market");
   const [view, setView] = useState<View>("home");
   const [selected, setSelected] = useState<DshPlugin | null>(null);
+  // 方案一 · 列表/详情拆分：列表数据无 readmeSummary 等详情字段，打开详情时按需
+  // 拉单条文件后存这里（id → 全字段），渲染时优先取用
+  const [detailExtras, setDetailExtras] = useState<Map<string, DshPlugin>>(new Map());
   const [selectedPack, setSelectedPack] = useState<DshPack | null>(null);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   // 分区（小按钮 Tab）
@@ -176,13 +179,45 @@ export default function App() {
     });
   }, []);
 
+  /** 方案一 · 列表/详情拆分：按需拉详情单条文件（readmeSummary 等列表数据没有的字段）。
+   *  detailExtras 内存缓存（同会话重复打开 0ms）；失败静默用列表数据渲染（少摘要区，不出错）。 */
+  const fetchDetailIfNeeded = useCallback(
+    (p: DshPlugin) => {
+      if (p.readmeSummary || detailExtras.has(p.id)) return;
+      (async () => {
+        const candidates = [
+          `https://cdn.jsdelivr.net/gh/2BingLing/dsh-market@master/data/plugins/${p.id}.json`,
+          `https://fastly.jsdelivr.net/gh/2BingLing/dsh-market@master/data/plugins/${p.id}.json`,
+        ];
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const full = (await res.json()) as DshPlugin;
+            if (!full.readmeSummary) throw new Error("empty");
+            setDetailExtras((m) => new Map(m).set(p.id, full));
+            return;
+          } catch {
+            /* 下一个候选；全部失败则用列表数据渲染 */
+          }
+        }
+      })();
+    },
+    [detailExtras],
+  );
+
   const openDetail = useCallback((p: DshPlugin) => {
     scrollYRef.current = window.scrollY; // 记录列表滚动位置（返回时恢复）
     setSelected(p);
     setView("detail");
     window.scrollTo({ top: 0 });
     pushDeep(pluginDetailUrl(p.id)); // #185 · 详情页可寻址：右键/中键新标签页、可分享
-  }, [pushDeep]);
+    fetchDetailIfNeeded(p);
+    // 方案一 · 列表/详情拆分：列表数据裁掉了 readmeSummary 等详情专属字段 →
+    // 打开详情时按需拉单条文件（data/plugins/<owner>/<repo>.json，<15KB，jsDelivr
+    // 缓存 ~0.2s）。detailExtras 内存 Map 缓存（同会话重复打开 0ms）；失败静默
+    // 用列表数据渲染（详情少摘要区，不出错）。
+  }, [pushDeep, fetchDetailIfNeeded]);
 
   const openPackDetail = useCallback((p: DshPack) => {
     scrollYRef.current = window.scrollY;
@@ -230,6 +265,7 @@ export default function App() {
         const found = pluginsRef.current.find((x) => x.id === link.plugin);
         if (found) {
           setSelected(found);
+          fetchDetailIfNeeded(found);
           setSelectedPack(null);
           setView("detail");
           window.scrollTo({ top: 0 });
@@ -274,9 +310,10 @@ export default function App() {
     if (loading || packsLoading || loadError) return;
     const link = parseDeepLink();
     if (link.plugin) {
-      const found = plugins.find((x) => x.id === link.plugin);
-      if (found) {
-        setSelected(found);
+    const found = plugins.find((x) => x.id === link.plugin);
+    if (found) {
+      setSelected(found);
+      fetchDetailIfNeeded(found);
         setView("detail");
         window.scrollTo({ top: 0 });
       } else {
@@ -464,7 +501,7 @@ export default function App() {
   if (view === "detail" && selected) {
     return shell("market", (
       <DetailView
-        plugin={selected}
+        plugin={detailExtras.get(selected!.id) ?? selected!}
         favorite={favorites.includes(selected.id)}
         onToggleFavorite={() => toggleFavorite(selected.id)}
         onBack={backHome}
