@@ -84,6 +84,10 @@ jobs:
           # 瘦身索引：插件端优先取它（只含插件端读取的字段，gzip 约为全量 43%）；
           # 缺了它插件会自动回退全量 plugins.json，所以这一步失败不致命但会变慢
           cp data/plugins-lite.json web/public/plugins-lite.json
+          # gzip 版（#394 后续）：lite 已超 jsDelivr 20MB 限制被拒发，.gz（~4.5MB）为
+          # 镜像首选候选；core 0.4.21+ 按魔数透明解压。未产出则不部署该文件
+          test -f data/plugins-lite.json.gz && cp data/plugins-lite.json.gz web/public/plugins-lite.json.gz || true
+          test -f data/plugins.json.gz && cp data/plugins.json.gz web/public/plugins.json.gz || true
           # 整合包通道：只有启用扫描/手工生成后才同步（未生成则不部署该文件）
           test -f data/packs.json && cp data/packs.json web/public/packs.json || true
 
@@ -101,6 +105,10 @@ jobs:
           # 收录徽章用微型 count.json（sync-count.mjs 生成）；不拉整个 plugins.json，防 shields.io 超大小上限显示 invalid
           git add -f data/plugins.json data/plugins-lite.json data/zh-cache.json data/issue-replies.json web/public/plugins.json web/public/plugins-lite.json web/public/count.json assets/readme/hero.svg scripts/sync-count.mjs README.md README.en.md
           test -f data/packs.json && git add -f data/packs.json web/public/packs.json || true
+          # gzip 版随数据提交（11-30 的 gz 修复漏了部署环节：产出与插件端支持都在，
+          # 但 cp / git add 清单没带 .gz，导致 gz 从未真正上线）
+          test -f data/plugins-lite.json.gz && git add -f data/plugins-lite.json.gz web/public/plugins-lite.json.gz || true
+          test -f data/plugins.json.gz && git add -f data/plugins.json.gz web/public/plugins.json.gz || true
           git commit -m "data: 每日自动收录更新" || echo "no data changes"
           # 并行会话/其他推送可能领先：先 rebase 再 push，避免非 fast-forward 失败（曾 exit 128 挂掉整个 run）
           git pull --rebase origin master || true
