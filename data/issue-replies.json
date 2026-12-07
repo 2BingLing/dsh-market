@@ -1,23 +1,50 @@
 {
-  "generatedAt": "2026-12-05T01:52:42.087Z",
+  "generatedAt": "2026-12-07T01:17:17.401Z",
   "replies": [
     {
       "issueNumbers": [
-        481
+        486
       ],
-      "fullName": "zhiyuanvision-lang/BothPage",
+      "fullName": "polang233/dsh-plugin-index",
       "type": "cordis-plugin",
-      "stars": 4,
-      "score": 80
+      "stars": 395,
+      "score": 75
     },
     {
       "issueNumbers": [
-        482
+        484
       ],
-      "fullName": "xkzdwb/DSH-SkillDaily-WhenMorningComes",
+      "fullName": "KyoMio/dsh-zen-remote",
+      "type": "cordis-plugin",
+      "stars": 40,
+      "score": 89
+    },
+    {
+      "issueNumbers": [
+        486
+      ],
+      "fullName": "daniei-chen/dsh-obsidian-prism",
+      "type": "cordis-plugin",
+      "stars": 2,
+      "score": 59
+    },
+    {
+      "issueNumbers": [
+        485
+      ],
+      "fullName": "xiaochouxia11/dsh-input-assistant",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 51
+    },
+    {
+      "issueNumbers": [
+        483
+      ],
+      "fullName": "HSHSir/dsh-plugins",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 27
+      "score": 25
     }
   ]
 }
