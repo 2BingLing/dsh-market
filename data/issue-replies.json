@@ -1,50 +1,14 @@
 {
-  "generatedAt": "2026-12-07T03:22:35.645Z",
+  "generatedAt": "2026-12-07T14:42:34.988Z",
   "replies": [
     {
       "issueNumbers": [
-        486
+        488
       ],
-      "fullName": "polang233/dsh-plugin-index",
+      "fullName": "zhiyuanvision-lang/WarmPass",
       "type": "cordis-plugin",
-      "stars": 396,
-      "score": 75
-    },
-    {
-      "issueNumbers": [
-        484
-      ],
-      "fullName": "KyoMio/dsh-zen-remote",
-      "type": "cordis-plugin",
-      "stars": 40,
-      "score": 89
-    },
-    {
-      "issueNumbers": [
-        486
-      ],
-      "fullName": "daniei-chen/dsh-obsidian-prism",
-      "type": "cordis-plugin",
-      "stars": 2,
-      "score": 59
-    },
-    {
-      "issueNumbers": [
-        485
-      ],
-      "fullName": "xiaochouxia11/dsh-input-assistant",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 51
-    },
-    {
-      "issueNumbers": [
-        483
-      ],
-      "fullName": "HSHSir/dsh-plugins",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 25
+      "stars": 4,
+      "score": 78
     }
   ]
 }
