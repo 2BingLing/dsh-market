@@ -1211,6 +1211,56 @@ async function main() {
     `  plugins-lite.json: ${lite.plugins.length} plugins` +
       `（${(JSON.stringify(lite).length / 1048576).toFixed(2)} MB vs 全量 ${(JSON.stringify(market).length / 1048576).toFixed(2)} MB）`
   );
+
+  // ── Web 专用精简版（#「网页端首开十几秒」）：App.tsx 此前 fetch 全量 plugins.json
+  //（93MB 原始 / ~18MB gzip），国内直连 Pages 传输就是十几秒。裁掉 web 零访问字段
+  //（topics/repo/owner/language/forks/openIssues/submittedTo/lastCheckedAt）+
+  // readmeSummary 截 400 字（DetailView 本就按截断渲染，尾部 "…" 语义保留）+
+  // score.explanation 只对评分最高的 1 条保留（ScoringGuide 样例只取 top1，其余
+  // 25k 条的 explanation 纯属负载）。产 .gz 供 jsDelivr 镜像分发。
+  const WEB_SUMMARY_CAP = 400;
+  const topScored = [...market.plugins].sort((a, b) => (b.score?.total ?? 0) - (a.score?.total ?? 0))[0];
+  const topScoredId = topScored?.id;
+  const webLite = {
+    schemaVersion: market.schemaVersion,
+    generatedAt: market.generatedAt,
+    plugins: market.plugins.map((p) => {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(p)) {
+        if (
+          k === "topics" ||
+          k === "repo" ||
+          k === "owner" ||
+          k === "language" ||
+          k === "forks" ||
+          k === "openIssues" ||
+          k === "submittedTo" ||
+          k === "lastCheckedAt"
+        ) {
+          continue;
+        }
+        if (k === "readmeSummary" && typeof v === "string" && v.length > WEB_SUMMARY_CAP) {
+          out[k] = v.slice(0, WEB_SUMMARY_CAP).trimEnd() + "…";
+          continue;
+        }
+        if (k === "score" && v && typeof v === "object" && p.id !== topScoredId) {
+          const { explanation: _explanation, ...rest } = v as Record<string, unknown>;
+          out[k] = rest;
+          continue;
+        }
+        out[k] = v;
+      }
+      return out;
+    }),
+    packs: market.packs,
+  };
+  const webLiteJson = JSON.stringify(webLite);
+  writeFileSync(join(DATA_DIR, "plugins-lite-web.json"), webLiteJson, "utf-8");
+  writeFileSync(join(DATA_DIR, "plugins-lite-web.json.gz"), gzipSync(Buffer.from(webLiteJson, "utf-8")), "utf-8");
+  console.log(
+    `  plugins-lite-web.json: ${webLite.plugins.length} plugins` +
+      `（${(webLiteJson.length / 1048576).toFixed(2)} MB vs 全量 ${(JSON.stringify(market).length / 1048576).toFixed(2)} MB）`
+  );
   // 独立 packs 数据文件（Web 单独加载，schemaVersion 1）：
   // 扫描关闭时不覆盖——data/packs.json 由人工通道（scripts/pack-add.ts）维护，
   // 每日管道只负责把已提交的文件同步到 web/public 并部署。

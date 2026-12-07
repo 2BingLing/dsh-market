@@ -92,21 +92,52 @@ export default function App() {
 
   useEffect(() => {
     const t0 = Date.now();
-    fetch(`${import.meta.env.BASE_URL}plugins.json`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then((data: MarketData) => {
-        setPlugins(data.plugins);
-        setGeneratedAt(data.generatedAt);
-        setLoadError("");
-      })
-      .catch((e) => setLoadError(e instanceof Error ? e.message : String(e)))
-      .finally(() => {
+    // 数据源候选（#「网页端首开十几秒」）：App.tsx 此前拉全量 plugins.json（93MB 原始 /
+    // ~18MB gzip），国内直连 Pages 传输就是十几秒。改用 collector 产出的 Web 专用精简版
+    // plugins-lite-web.json.gz（~7MB，裁 web 零访问字段 + readmeSummary 截断），并按
+    // 插件端同款思路把 jsDelivr 镜像放最前（国内 CDN 秒级）→ 同域 gz → 同域 json 兜底。
+    // gz 按魔数识别，DecompressionStream（浏览器原生）解压，普通 JSON 响应不受影响。
+    const DATA_CANDIDATES = [
+      "https://cdn.jsdelivr.net/gh/2BingLing/dsh-market@master/web/public/plugins-lite-web.json.gz",
+      "https://fastly.jsdelivr.net/gh/2BingLing/dsh-market@master/web/public/plugins-lite-web.json.gz",
+      `${import.meta.env.BASE_URL}plugins-lite-web.json.gz`,
+      `${import.meta.env.BASE_URL}plugins-lite-web.json`,
+      `${import.meta.env.BASE_URL}plugins.json`,
+    ];
+    async function parseMarketResponse(res: Response): Promise<MarketData> {
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const isGzip = buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+      if (isGzip) {
+        const stream = new Blob([buf as unknown as BlobPart]).stream().pipeThrough(new DecompressionStream("gzip"));
+        return JSON.parse(await new Response(stream).text()) as MarketData;
+      }
+      return JSON.parse(new TextDecoder().decode(buf)) as MarketData;
+    }
+    (async () => {
+      try {
+        let lastErr: unknown = null;
+        for (const url of DATA_CANDIDATES) {
+          try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await parseMarketResponse(res);
+            setPlugins(data.plugins);
+            setGeneratedAt(data.generatedAt);
+            setLoadError("");
+            lastErr = null;
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (lastErr) throw lastErr;
+      } catch (e) {
+        setLoadError(e instanceof Error ? e.message : String(e));
+      } finally {
         setLoadMs(Date.now() - t0);
         setLoading(false);
-      });
+      }
+    })();
     // 整合包通道（独立文件；缺失时静默降级为空）
     fetch(`${import.meta.env.BASE_URL}packs.json`)
       .then((r) => (r.ok ? r.json() : null))

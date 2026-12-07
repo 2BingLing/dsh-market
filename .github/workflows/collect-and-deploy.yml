@@ -88,6 +88,8 @@ jobs:
           # 镜像首选候选；core 0.4.21+ 按魔数透明解压。未产出则不部署该文件
           test -f data/plugins-lite.json.gz && cp data/plugins-lite.json.gz web/public/plugins-lite.json.gz || true
           test -f data/plugins.json.gz && cp data/plugins.json.gz web/public/plugins.json.gz || true
+          # Web 专用精简版（App.tsx 数据源，~7MB gz）：比全量 93MB 小一个量级，首开秒级
+          test -f data/plugins-lite-web.json.gz && cp data/plugins-lite-web.json.gz web/public/plugins-lite-web.json.gz || true
           # 整合包通道：只有启用扫描/手工生成后才同步（未生成则不部署该文件）
           test -f data/packs.json && cp data/packs.json web/public/packs.json || true
 
@@ -109,6 +111,7 @@ jobs:
           # 但 cp / git add 清单没带 .gz，导致 gz 从未真正上线）
           test -f data/plugins-lite.json.gz && git add -f data/plugins-lite.json.gz web/public/plugins-lite.json.gz || true
           test -f data/plugins.json.gz && git add -f data/plugins.json.gz web/public/plugins.json.gz || true
+          test -f data/plugins-lite-web.json.gz && git add -f data/plugins-lite-web.json.gz web/public/plugins-lite-web.json.gz || true
           git commit -m "data: 每日自动收录更新" || echo "no data changes"
           # 并行会话/其他推送可能领先：先 rebase 再 push，避免非 fast-forward 失败（曾 exit 128 挂掉整个 run）
           git pull --rebase origin master || true
