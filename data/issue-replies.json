@@ -1,14 +1,50 @@
 {
-  "generatedAt": "2026-12-08T06:39:31.939Z",
+  "generatedAt": "2026-12-08T18:06:36.707Z",
   "replies": [
     {
       "issueNumbers": [
-        489
+        490
       ],
-      "fullName": "zhiyuanvision-lang/ClaimDiff",
+      "fullName": "zhiyuanvision-lang/KeepFix",
       "type": "cordis-plugin",
       "stars": 5,
+      "score": 86
+    },
+    {
+      "issueNumbers": [
+        492
+      ],
+      "fullName": "zhiyuanvision-lang/InkMap",
+      "type": "cordis-plugin",
+      "stars": 6,
+      "score": 89
+    },
+    {
+      "issueNumbers": [
+        494
+      ],
+      "fullName": "zhiyuanvision-lang/BothPage",
+      "type": "cordis-plugin",
+      "stars": 5,
+      "score": 84
+    },
+    {
+      "issueNumbers": [
+        491
+      ],
+      "fullName": "zhiyuanvision-lang/WireDag",
+      "type": "cordis-plugin",
+      "stars": 4,
       "score": 82
+    },
+    {
+      "issueNumbers": [
+        493
+      ],
+      "fullName": "zhiyuanvision-lang/WarmPass",
+      "type": "cordis-plugin",
+      "stars": 5,
+      "score": 86
     }
   ]
 }
