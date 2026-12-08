@@ -112,6 +112,10 @@ jobs:
           test -f data/plugins-lite.json.gz && git add -f data/plugins-lite.json.gz web/public/plugins-lite.json.gz || true
           test -f data/plugins.json.gz && git add -f data/plugins.json.gz web/public/plugins.json.gz || true
           test -f data/plugins-lite-web.json.gz && git add -f data/plugins-lite-web.json.gz web/public/plugins-lite-web.json.gz || true
+          # 方案一 · 列表/详情拆分：详情单条文件（data/plugins/<owner>/<repo>.json，~25k 个
+          # <15KB 小文件）随数据提交——App.tsx 打开详情时按需从 jsDelivr 拉单条。内容未变的
+          # blob 不产生 diff，每日增量仅实际变化的条目；首次提交约 +60MB（pack 后），一次成本
+          test -d data/plugins && git add -f data/plugins/ || true
           git commit -m "data: 每日自动收录更新" || echo "no data changes"
           # 并行会话/其他推送可能领先：先 rebase 再 push，避免非 fast-forward 失败（曾 exit 128 挂掉整个 run）
           git pull --rebase origin master || true

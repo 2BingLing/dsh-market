@@ -1239,10 +1239,9 @@ async function main() {
         ) {
           continue;
         }
-        if (k === "readmeSummary" && typeof v === "string" && v.length > WEB_SUMMARY_CAP) {
-          out[k] = v.slice(0, WEB_SUMMARY_CAP).trimEnd() + "…";
-          continue;
-        }
+        // 方案一 · 列表/详情拆分：readmeSummary 占原始数据近一半且列表卡片不用——
+        // 完全裁掉，详情页按需拉 data/plugins/<owner>/<repo>.json（<15KB 单条）
+        if (k === "readmeSummary") continue;
         if (k === "score" && v && typeof v === "object" && p.id !== topScoredId) {
           const { explanation: _explanation, ...rest } = v as Record<string, unknown>;
           out[k] = rest;
@@ -1261,6 +1260,23 @@ async function main() {
     `  plugins-lite-web.json: ${webLite.plugins.length} plugins` +
       `（${(webLiteJson.length / 1048576).toFixed(2)} MB vs 全量 ${(JSON.stringify(market).length / 1048576).toFixed(2)} MB）`
   );
+
+  // ── 详情单条文件（方案一 · 列表/详情拆分）：列表数据已裁 readmeSummary 等详情字段，
+  // 详情页按需拉 data/plugins/<owner>/<repo>.json（全字段单条，<15KB）。
+  // 未变化的文件不产生新提交（git add 后内容相同的 blob 无 diff），避免 25k 文件
+  // 每日全量重写撑爆仓库；首次生成约 +200MB 工作树（pack 后 ~60MB），一次成本。
+  const detailDir = join(DATA_DIR, "plugins");
+  mkdirSync(detailDir, { recursive: true });
+  let detailWritten = 0;
+  for (const p of market.plugins) {
+    if (!p.id.includes("/")) continue;
+    const [owner, repo] = p.id.split("/");
+    const dir = join(detailDir, owner);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${repo}.json`), JSON.stringify(p), "utf-8");
+    detailWritten++;
+  }
+  console.log(`  详情单条文件: ${detailWritten} 个 → data/plugins/<owner>/<repo>.json`);
   // 独立 packs 数据文件（Web 单独加载，schemaVersion 1）：
   // 扫描关闭时不覆盖——data/packs.json 由人工通道（scripts/pack-add.ts）维护，
   // 每日管道只负责把已提交的文件同步到 web/public 并部署。
