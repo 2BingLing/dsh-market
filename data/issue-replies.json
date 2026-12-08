@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-07T16:24:59.621Z",
+  "generatedAt": "2026-12-08T06:39:31.939Z",
   "replies": [
     {
       "issueNumbers": [
-        488
+        489
       ],
-      "fullName": "zhiyuanvision-lang/WarmPass",
+      "fullName": "zhiyuanvision-lang/ClaimDiff",
       "type": "cordis-plugin",
-      "stars": 4,
-      "score": 78
+      "stars": 5,
+      "score": 82
     }
   ]
 }
