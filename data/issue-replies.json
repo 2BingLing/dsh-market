@@ -1,6 +1,15 @@
 {
-  "generatedAt": "2026-12-08T18:06:36.707Z",
+  "generatedAt": "2026-12-09T04:16:05.607Z",
   "replies": [
+    {
+      "issueNumbers": [
+        495
+      ],
+      "fullName": "endearqb/AutoWaterSimu-lite",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 58
+    },
     {
       "issueNumbers": [
         490
