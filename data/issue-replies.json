@@ -1,59 +1,23 @@
 {
-  "generatedAt": "2026-12-09T04:16:05.607Z",
+  "generatedAt": "2026-12-10T09:22:19.774Z",
   "replies": [
     {
       "issueNumbers": [
-        495
+        498
       ],
-      "fullName": "endearqb/AutoWaterSimu-lite",
+      "fullName": "duskbreakmist/dsh-harness-bridge",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 58
+      "stars": 0,
+      "score": 27
     },
     {
       "issueNumbers": [
-        490
+        496
       ],
-      "fullName": "zhiyuanvision-lang/KeepFix",
+      "fullName": "ai-tools-mtl/Aurify",
       "type": "cordis-plugin",
-      "stars": 5,
-      "score": 86
-    },
-    {
-      "issueNumbers": [
-        492
-      ],
-      "fullName": "zhiyuanvision-lang/InkMap",
-      "type": "cordis-plugin",
-      "stars": 6,
-      "score": 89
-    },
-    {
-      "issueNumbers": [
-        494
-      ],
-      "fullName": "zhiyuanvision-lang/BothPage",
-      "type": "cordis-plugin",
-      "stars": 5,
-      "score": 84
-    },
-    {
-      "issueNumbers": [
-        491
-      ],
-      "fullName": "zhiyuanvision-lang/WireDag",
-      "type": "cordis-plugin",
-      "stars": 4,
-      "score": 82
-    },
-    {
-      "issueNumbers": [
-        493
-      ],
-      "fullName": "zhiyuanvision-lang/WarmPass",
-      "type": "cordis-plugin",
-      "stars": 5,
-      "score": 86
+      "stars": 15,
+      "score": 55
     }
   ]
 }
