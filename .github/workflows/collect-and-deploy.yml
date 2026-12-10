@@ -121,6 +121,19 @@ jobs:
           git pull --rebase origin master || true
           git push
 
+      # 数据提交后主动 purge jsDelivr——否则各文件/各边缘节点的 branch 缓存独立过期
+      #（s-maxage 12h），网页端与插件端会出现「数目不一致」窗口（2026-12-10：网页端
+      # 27886 vs 插件端 28085）。purge 接口用 GET；回源撞 50MB 包限制瞬态错时，
+      # 前端候选链自动回落 Pages 本地副本，功能无损。
+      - name: 刷新 jsDelivr 缓存
+        if: always()
+        run: |
+          for f in plugins.json plugins.json.gz plugins-lite.json plugins-lite.json.gz plugins-lite-web.json plugins-lite-web.json.gz count.json; do
+            curl -s --max-time 30 "https://purge.jsdelivr.net/gh/2BingLing/dsh-market@master/web/public/$f" >/dev/null || true
+            sleep 1
+          done
+          echo "jsDelivr purge 完成（详情单条文件 data/plugins/<owner>/<repo>.json 为新 path，边缘自动回源，无需 purge）"
+
       - name: 构建 Web
         run: npm run build -w web
 

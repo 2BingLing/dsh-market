@@ -80,9 +80,11 @@ export interface SubmissionMeta {
  * CONTRIBUTING 同款说明）——`[数据修正]` 必须一并识别，否则补写的自述永远不会被读到。
  * #276/#279/#280 教训：英文用户常用 `[Plugin]` 起标题（而非模板的 `[提交插件]`），
  * 白名单缺 `plugin` 会让没打 submission 标签的提交静默漏收，故补上（`plugins?` 兼容复数）。
+ * #487 教训：`[插件提交]`（词序颠倒的方括号变体）同样常见——漏掉会导致投稿进了市场
+ * 数据却永远关联不上 issue，收录后无法自动回复关闭。
  */
 export const SUBMISSION_TITLE_RE =
-  /^\[(提交插件|提交工具|数据修正|submit|plugins?|plugin submission)\]/i;
+  /^\[(提交插件|插件提交|提交工具|数据修正|submit|plugins?|plugin submission)\]/i;
 
 /** 读取本仓库所有 open 的提交插件 issue：返回 fullName(lower) → 元数据（issue 号 + 作者自述） */
 export async function fetchSubmissionRepos(): Promise<Map<string, SubmissionMeta>> {
@@ -97,9 +99,10 @@ export async function fetchPackSubmissionRepos(): Promise<Map<string, number[]>>
 /** #306/#311 · 标题白名单（无括号冒号式与全角标题式）：
  *  - `Plugin submission: dsh-constitution-seed`（英文用户不套方括号，冒号直排）
  *  - `Listing request: 萧何 / Xiao He (dsh-execution-bus) v1.7.1`（#363：另一种英文变体）
+ *  - `插件提交：AI 工作画中画 …`（#499：中文冒号直排变体，同样无方括号）
  *  - `【收录申请】批量收录 …`（全角括号批量通道） */
 export const SUBMISSION_TITLE_LOOSE_RE =
-  /^\s*(?:plugins?\s+submission\s*[:：]|listing\s+request\s*[:：]|【\s*收录(?:申请)?\s*】)/i;
+  /^\s*(?:plugins?\s+submission\s*[:：]|listing\s+request\s*[:：]|插件提交\s*[:：]|【\s*收录(?:申请)?\s*】)/i;
 
 /** #311 · 批量收录申请标题（正文是编号清单，走 extractBatchRepos 提取） */
 export const BATCH_SUBMISSION_TITLE_RE = /【\s*收录申请\s*】|批量收录/;
