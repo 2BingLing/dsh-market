@@ -1,23 +1,104 @@
 {
-  "generatedAt": "2026-12-10T09:22:19.774Z",
+  "generatedAt": "2026-12-10T18:24:45.185Z",
   "replies": [
     {
       "issueNumbers": [
-        498
+        487
       ],
-      "fullName": "duskbreakmist/dsh-harness-bridge",
+      "fullName": "hffjjfjfqcxkxjxj-glitch/laowang-pojia",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 27
+      "stars": 58,
+      "score": 86
     },
     {
       "issueNumbers": [
-        496
+        501
       ],
-      "fullName": "ai-tools-mtl/Aurify",
+      "fullName": "zhiyuanvision-lang/ArchLens",
       "type": "cordis-plugin",
-      "stars": 15,
-      "score": 55
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        500
+      ],
+      "fullName": "poyarkoff/dsh-plugins.rightbar-notifications",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 32
+    },
+    {
+      "issueNumbers": [
+        508
+      ],
+      "fullName": "zhiyuanvision-lang/ShipShield",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        507
+      ],
+      "fullName": "zhiyuanvision-lang/GlotGrid",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        506
+      ],
+      "fullName": "zhiyuanvision-lang/ProofStage",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        503
+      ],
+      "fullName": "zhiyuanvision-lang/PactPulse",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        499
+      ],
+      "fullName": "quoteP/dsh-ai-work-pip",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 17
+    },
+    {
+      "issueNumbers": [
+        504
+      ],
+      "fullName": "zhiyuanvision-lang/SheetForge",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        502
+      ],
+      "fullName": "zhiyuanvision-lang/SchemaDock",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        505
+      ],
+      "fullName": "zhiyuanvision-lang/DomCraft",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
     }
   ]
 }
