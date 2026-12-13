@@ -1,23 +1,41 @@
 {
-  "generatedAt": "2026-12-13T09:07:37.976Z",
+  "generatedAt": "2026-12-13T18:06:22.021Z",
   "replies": [
     {
       "issueNumbers": [
-        515
+        516
       ],
-      "fullName": "leliu/dsh-sidechat-plus",
+      "fullName": "grassfish1122/dsh-mermaid-inline",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 30
+      "score": 35
     },
     {
       "issueNumbers": [
-        510
+        512
       ],
-      "fullName": "wangzhongyang/dsh-plugin-ddz",
+      "fullName": "lishibin/dsh-modelops",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 36
+    },
+    {
+      "issueNumbers": [
+        514
+      ],
+      "fullName": "GorwayWong/dsh-plugin-whale-maid",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        513
+      ],
+      "fullName": "fxz729/dsh-paper-workbench",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 56
     }
   ]
 }
