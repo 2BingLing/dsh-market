@@ -1181,12 +1181,41 @@ async function main() {
   } catch {
     /* 无清单 = 无移除 */
   }
+
+  // 迁移去重（#497/#509）：decay 周报发现的 renamed 条目（GitHub 301 跟随后的 full_name 实锤），
+  // 若其新路径已在本轮收录集合中，则旧条目是纯重复 → 立即移除，不等 14 天 B2 存在性复核门禁
+  //（门禁内走缓存直补零 API、感知不到改名，旧条目会残留到复核到期——QuoteMem 旧条目滞后一周+）。
+  // 条件缺一不删：新路径未收录（扫描通道滞后）时保留旧条目，下轮 decay 再发现、下轮 collect 再判。
+  let renamedDupIds = new Set<string>();
+  try {
+    const renamedFile = readFileSync(join(DATA_DIR, "decay-renamed.json"), "utf-8");
+    const renamedList = JSON.parse(renamedFile) as { renamed?: { fullName?: string; newName?: string }[] };
+    const aliveIds = new Set(detected.map((d) => d.plugin.id.toLowerCase()));
+    for (const r of renamedList.renamed ?? []) {
+      if (r.fullName && r.newName && aliveIds.has(r.newName.toLowerCase())) {
+        renamedDupIds.add(r.fullName.toLowerCase());
+      }
+    }
+    if (renamedDupIds.size > 0) {
+      console.log(
+        `  迁移去重: ${renamedDupIds.size} 个旧路径条目（301 迁移且新路径已收录）→ 移除: ` +
+          [...renamedDupIds].join(", ")
+      );
+    }
+  } catch {
+    /* 无迁移映射 = 无去重 */
+  }
+
   const detectedFinal =
-    decayRemovedIds.size > 0
-      ? detected.filter((d) => !decayRemovedIds.has(d.plugin.id.toLowerCase()))
+    decayRemovedIds.size > 0 || renamedDupIds.size > 0
+      ? detected.filter(
+          (d) =>
+            !decayRemovedIds.has(d.plugin.id.toLowerCase()) &&
+            !renamedDupIds.has(d.plugin.id.toLowerCase()),
+        )
       : detected;
   if (detected.length !== detectedFinal.length) {
-    console.log(`  decay 过滤：${detected.length - detectedFinal.length} 条已移除条目不写入本轮数据`);
+    console.log(`  decay/迁移过滤：${detected.length - detectedFinal.length} 条不写入本轮数据`);
   }
 
   const market: MarketData = {

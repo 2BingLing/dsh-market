@@ -62,8 +62,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/decay-report-issue.mjs
 
-      # decay-removed.json（公示满一周的 gone 条目）commit 回 master，供每日收录跑过滤
-      - name: 提交移除清单
+      # decay-removed.json（公示满一周的 gone 条目）+ decay-renamed.json（renamed 迁移映射，
+      # #497/#509 迁移去重用）commit 回 master，供每日收录跑读取过滤
+      - name: 提交移除清单与迁移映射
         if: always()
         run: |
           git config user.name "github-actions[bot]"
@@ -72,8 +73,9 @@ jobs:
             echo "no decay-removed.json produced (no report)"; exit 0
           fi
           git add data/decay-removed.json
-          if git diff --cached --quiet -- data/decay-removed.json; then
-            echo "decay-removed.json unchanged"; exit 0
+          test -f data/decay-renamed.json && git add data/decay-renamed.json || true
+          if git diff --cached --quiet; then
+            echo "decay files unchanged"; exit 0
           fi
-          git commit -m "decay: 更新失效条目移除清单（公示满一周的消失仓库）"
+          git commit -m "decay: 更新失效条目移除清单与改名迁移映射"
           git pull --rebase origin master && git push

@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const REPORT_FILE = join(here, "../data/decay-report.json");
 const REMOVED_FILE = join(here, "../data/decay-removed.json");
+const RENAMED_FILE = join(here, "../data/decay-renamed.json");
 const MARKET_REPO = "2BingLing/dsh-market";
 const TITLE_PREFIX = "🗑️ 失效插件周报";
 const TOKEN = process.env.GITHUB_TOKEN ?? "";
@@ -201,6 +202,19 @@ async function main() {
   writeFileSync(REMOVED_FILE, JSON.stringify({ generatedAt: new Date().toISOString(), removed: removedNow }, null, 2));
   const prev = readRemovedList();
   console.log(`decay-removed.json: ${removedNow.length} entries (prev ${prev.length}, +${removedNow.length - prev.length})`);
+
+  // 迁移去重映射（#497/#509）：本轮发现的 renamed 条目（old → new 全路径，GitHub 301 实锤）。
+  // collector 读取：新路径已在收录集合 → 旧条目是纯重复 → 立即移除（不等 14 天 B2 存在性复核门禁，
+  // 门禁内走缓存直补零 API 感知不到改名，QuoteMem 旧条目曾因此滞后一周+）。
+  // **每周重建（不累积）**：条目一旦移除，下轮 findings 不再含它 → 映射自动清空；
+  // 新路径尚未收录期间（扫描滞后）映射虽在但条件不满足，旧条目保留——缺一不删，不误删。
+  const renamedNow = complete
+    ? report.findings
+        .filter((f) => f.kind === "renamed" && f.newName)
+        .map((f) => ({ fullName: f.fullName, newName: f.newName, foundAt: new Date().toISOString() }))
+    : [];
+  writeFileSync(RENAMED_FILE, JSON.stringify({ generatedAt: new Date().toISOString(), renamed: renamedNow }, null, 2));
+  console.log(`decay-renamed.json: ${renamedNow.length} entries`);
 
   // 每周一条新周报（标题带日期）
   const dateTag = (report.generatedAt ?? new Date().toISOString()).slice(0, 10);

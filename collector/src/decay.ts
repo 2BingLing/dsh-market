@@ -36,6 +36,8 @@ export interface DecayFinding {
   pushedAt: string | null;
   /** 停更天数（dormant 时给出） */
   days: number | null;
+  /** 改名/转移后的新路径（renamed 时给出——GitHub 301 跟随后的 full_name 实锤） */
+  newName?: string;
 }
 
 export interface DecayReport {
@@ -177,6 +179,7 @@ export async function scanDecay(
           stars: p.stars ?? 0,
           pushedAt: p.pushedAt ?? null,
           days: null,
+          newName: repo.full_name, // 迁移去重用（#497/#509）：collect 读 decay-renamed.json 判「新路径已收录 → 移除旧条目」
         });
         return;
       }
