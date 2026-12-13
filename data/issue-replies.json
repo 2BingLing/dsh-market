@@ -1,14 +1,23 @@
 {
-  "generatedAt": "2026-12-12T11:15:14.733Z",
+  "generatedAt": "2026-12-13T09:07:37.976Z",
   "replies": [
     {
       "issueNumbers": [
-        511
+        515
       ],
-      "fullName": "lishibin/dsh-modelops",
+      "fullName": "leliu/dsh-sidechat-plus",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 35
+      "score": 30
+    },
+    {
+      "issueNumbers": [
+        510
+      ],
+      "fullName": "wangzhongyang/dsh-plugin-ddz",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
     }
   ]
 }
