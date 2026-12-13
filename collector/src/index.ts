@@ -1225,9 +1225,12 @@ async function main() {
     packs,
   };
   mkdirSync(DATA_DIR, { recursive: true });
-  writeFileSync(join(DATA_DIR, "plugins.json"), JSON.stringify(market, null, 2), "utf-8");
+  // 紧凑格式入库（#GH001）：2 空格缩进版已涨破 GitHub 单文件 100MB 硬限制
+  //（2026-12-13 push 被 pre-receive 拒绝，当日 collect 数据丢失）。JSON.parse 无感，
+  // 消费方走 Pages/jsDelivr 的都是本文件副本或 gz，diff 每日全量变化无阅读价值。
+  writeFileSync(join(DATA_DIR, "plugins.json"), JSON.stringify(market), "utf-8");
   // full 的 gz 兜底（~18MB < 20MB），供需要全量数据的消费方走镜像
-  writeFileSync(join(DATA_DIR, "plugins.json.gz"), gzipSync(Buffer.from(JSON.stringify(market, null, 2), "utf-8")), "utf-8");
+  writeFileSync(join(DATA_DIR, "plugins.json.gz"), gzipSync(Buffer.from(JSON.stringify(market), "utf-8")), "utf-8");
   // 瘦身索引：插件端只需要一部分字段，全量索引 gzip 已 ~2.8 MB，插件端每个进程首次
   // 打开面板都要拉一遍（实测 6-8s）。这里额外产出一份裁剪版供插件端优先使用
   // （缺字段判据与安全网见 plugin/core/src/lite.ts）。Web 端仍读全量 plugins.json。
