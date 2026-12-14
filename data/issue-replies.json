@@ -1,23 +1,14 @@
 {
-  "generatedAt": "2026-12-13T18:06:22.021Z",
+  "generatedAt": "2026-12-14T08:45:53.222Z",
   "replies": [
     {
       "issueNumbers": [
-        516
+        513
       ],
-      "fullName": "grassfish1122/dsh-mermaid-inline",
+      "fullName": "fxz729/dsh-paper-workbench",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
-    },
-    {
-      "issueNumbers": [
-        512
-      ],
-      "fullName": "lishibin/dsh-modelops",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
+      "stars": 2,
+      "score": 60
     },
     {
       "issueNumbers": [
@@ -30,12 +21,21 @@
     },
     {
       "issueNumbers": [
-        513
+        512
       ],
-      "fullName": "fxz729/dsh-paper-workbench",
+      "fullName": "lishibin/dsh-modelops",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 56
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        516
+      ],
+      "fullName": "grassfish1122/dsh-mermaid-inline",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 35
     }
   ]
 }
