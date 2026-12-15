@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T15:50:46.839Z",
+  "generatedAt": "2026-12-15T16:12:17.506Z",
   "replies": [
     {
       "issueNumbers": [
@@ -9,6 +9,24 @@
       "type": "cordis-plugin",
       "stars": 62,
       "score": 87
+    },
+    {
+      "issueNumbers": [
+        529
+      ],
+      "fullName": "setoya/dsh-panel-updater",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        528
+      ],
+      "fullName": "LinXueyuanStdio/dsh-invest",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 35
     },
     {
       "issueNumbers": [
@@ -54,15 +72,6 @@
       "type": "cordis-plugin",
       "stars": 4,
       "score": 61
-    },
-    {
-      "issueNumbers": [
-        528
-      ],
-      "fullName": "LinXueyuanStdio/dsh-invest",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
     }
   ]
 }
