@@ -1,38 +1,65 @@
 {
-  "generatedAt": "2026-12-14T08:45:53.222Z",
+  "generatedAt": "2026-12-15T15:50:46.839Z",
   "replies": [
     {
       "issueNumbers": [
-        513
+        527
       ],
-      "fullName": "fxz729/dsh-paper-workbench",
+      "fullName": "hffjjfjfqcxkxjxj-glitch/laowu-pojia",
+      "type": "cordis-plugin",
+      "stars": 62,
+      "score": 87
+    },
+    {
+      "issueNumbers": [
+        525
+      ],
+      "fullName": "AiNaer/dsh-aihong-skin",
       "type": "cordis-plugin",
       "stars": 2,
-      "score": 60
+      "score": 59
     },
     {
       "issueNumbers": [
-        514
+        526
       ],
-      "fullName": "GorwayWong/dsh-plugin-whale-maid",
+      "fullName": "xjh4125-wq/dsh-screenshot-upload",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 26
     },
     {
       "issueNumbers": [
-        512
+        524
       ],
-      "fullName": "lishibin/dsh-modelops",
+      "fullName": "ikevss/dsh-tencent-meeting",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        523
+      ],
+      "fullName": "IIIstorm/dsh-sql-pilot",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 25
     },
     {
       "issueNumbers": [
-        516
+        522
       ],
-      "fullName": "grassfish1122/dsh-mermaid-inline",
+      "fullName": "leoan698-tom/dsh-sessivra",
+      "type": "cordis-plugin",
+      "stars": 4,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        528
+      ],
+      "fullName": "LinXueyuanStdio/dsh-invest",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 35
