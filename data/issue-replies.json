@@ -1,77 +1,23 @@
 {
-  "generatedAt": "2026-12-15T16:12:17.506Z",
+  "generatedAt": "2026-12-16T09:10:33.363Z",
   "replies": [
     {
       "issueNumbers": [
-        527
+        531
       ],
-      "fullName": "hffjjfjfqcxkxjxj-glitch/laowu-pojia",
-      "type": "cordis-plugin",
-      "stars": 62,
-      "score": 87
-    },
-    {
-      "issueNumbers": [
-        529
-      ],
-      "fullName": "setoya/dsh-panel-updater",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 58
-    },
-    {
-      "issueNumbers": [
-        528
-      ],
-      "fullName": "LinXueyuanStdio/dsh-invest",
+      "fullName": "xiaozhizi220/dsh-session-subagent-manager",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 35
+      "score": 37
     },
     {
       "issueNumbers": [
-        525
+        530
       ],
-      "fullName": "AiNaer/dsh-aihong-skin",
-      "type": "cordis-plugin",
-      "stars": 2,
-      "score": 59
-    },
-    {
-      "issueNumbers": [
-        526
-      ],
-      "fullName": "xjh4125-wq/dsh-screenshot-upload",
+      "fullName": "lishibin/dsh-modelops",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 26
-    },
-    {
-      "issueNumbers": [
-        524
-      ],
-      "fullName": "ikevss/dsh-tencent-meeting",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 58
-    },
-    {
-      "issueNumbers": [
-        523
-      ],
-      "fullName": "IIIstorm/dsh-sql-pilot",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 25
-    },
-    {
-      "issueNumbers": [
-        522
-      ],
-      "fullName": "leoan698-tom/dsh-sessivra",
-      "type": "cordis-plugin",
-      "stars": 4,
-      "score": 61
+      "score": 36
     }
   ]
 }
