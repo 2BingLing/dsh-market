@@ -1,6 +1,42 @@
 {
-  "generatedAt": "2026-12-16T09:10:33.363Z",
+  "generatedAt": "2026-12-16T17:07:12.011Z",
   "replies": [
+    {
+      "issueNumbers": [
+        521
+      ],
+      "fullName": "SimpleAI2026/SimpleDSHPlugins",
+      "type": "cordis-plugin",
+      "stars": 2,
+      "score": 51
+    },
+    {
+      "issueNumbers": [
+        533
+      ],
+      "fullName": "JQadoreQi/dsh-boot-film",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 50
+    },
+    {
+      "issueNumbers": [
+        535
+      ],
+      "fullName": "beacon-ai-labs/dsh-explore",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 56
+    },
+    {
+      "issueNumbers": [
+        530
+      ],
+      "fullName": "lishibin/dsh-modelops",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 57
+    },
     {
       "issueNumbers": [
         531
@@ -12,12 +48,12 @@
     },
     {
       "issueNumbers": [
-        530
+        537
       ],
-      "fullName": "lishibin/dsh-modelops",
+      "fullName": "3452908025/dsh-go-drink-water",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 35
     }
   ]
 }
