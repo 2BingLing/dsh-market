@@ -4,6 +4,7 @@ import {
   extractIntroByAuthor,
   extractSubdirHints,
   extractSubdirHintsFromUrls,
+  extractSubdirHintsFromBundlePaths,
   extractBatchRepos,
   SUBMISSION_TITLE_LOOSE_RE,
   SUBMISSION_TITLE_RE,
@@ -14,6 +15,10 @@ describe("SUBMISSION_TITLE_RE", () => {
     expect(SUBMISSION_TITLE_RE.test("[提交插件] dsh-proxy")).toBe(true);
     expect(SUBMISSION_TITLE_RE.test("[提交工具] 某工具")).toBe(true);
     expect(SUBMISSION_TITLE_RE.test("[submit] foo")).toBe(true);
+  });
+
+  it("识别 [插件提交] 词序颠倒变体（#487 实例：漏掉则收录后无法关联 issue 自动关闭）", () => {
+    expect(SUBMISSION_TITLE_RE.test("[插件提交] 老王破甲 laowang-pojia — 整合增强版")).toBe(true);
   });
 
   it("识别 [数据修正] 标题（已收录插件补写作者自述的官方写法）", () => {
@@ -143,6 +148,25 @@ describe("extractSubdirHints（#295 子目录提示）", () => {
       "integrations/dsh/windows",
     ]);
   });
+
+  it("#521 · 安装命令 #path:/<sub> bundle 语法提取子目录 hint（SimpleDSHPlugins 实例）", () => {
+    const body = [
+      "- 安装命令：",
+      "  - `dsh plugin --profile web add github:SimpleAI2026/SimpleDSHPlugins#path:/MyCreatorPlugin`",
+      "  - `dsh plugin --profile web add github:SimpleAI2026/SimpleDSHPlugins#path:/Star500Plugin`",
+      "作者自述：[github:SimpleAI2026/SimpleDSHPlugins#path:/MyCreatorPlugin 和 #path:/Star500Plugin。]",
+    ].join("\n");
+    expect(extractSubdirHintsFromBundlePaths(body, "SimpleAI2026/SimpleDSHPlugins")).toEqual([
+      "MyCreatorPlugin",
+      "Star500Plugin",
+    ]);
+    // 指向其他仓库的 fragment 不提取（防串味）
+    expect(extractSubdirHintsFromBundlePaths(body, "other/repo")).toEqual([]);
+    // 裸 owner/repo#path: 形式（无 github: 前缀）同样识别
+    expect(
+      extractSubdirHintsFromBundlePaths("安装：owner1/repo1#path:/pkg/core", "owner1/repo1"),
+    ).toEqual(["pkg/core"]);
+  });
 });
 
 describe("#306/#311 · 标题宽松形式与批量收录", () => {
@@ -167,6 +191,13 @@ describe("#306/#311 · 标题宽松形式与批量收录", () => {
       ),
     ).toBe(true);
     expect(SUBMISSION_TITLE_LOOSE_RE.test("listing request: some-repo")).toBe(true);
+  });
+
+  it("SUBMISSION_TITLE_LOOSE_RE：中文冒号直排变体（#499 实例）", () => {
+    expect(SUBMISSION_TITLE_LOOSE_RE.test("插件提交：AI 工作画中画（dsh-ai-work-pip 0.1.1）")).toBe(true);
+    expect(SUBMISSION_TITLE_LOOSE_RE.test("插件提交: dsh-x")).toBe(true);
+    // 无冒号的纯「插件提交 xx」不匹配（防误伤闲聊标题）
+    expect(SUBMISSION_TITLE_LOOSE_RE.test("插件提交了两个仓库")).toBe(false);
   });
 
   it("extractBatchRepos：编号清单 + 正文主页链接 → owner/repo 候选", () => {

@@ -159,6 +159,28 @@ export function extractSubdirHintsFromUrls(text: string, fullName: string): stri
   return out;
 }
 
+/** #521 · dsh 安装命令的子目录 bundle 语法：`github:<owner>/<repo>#path:/<subdir>`
+ *  （裸 `<owner>/<repo>#path:/<subdir>` 亦认）。作者用官方安装写法标注插件子目录，
+ *  但根级检测找不到标记 → 之前被静默过滤（SimpleDSHPlugins：MyCreatorPlugin/
+ *  Star500Plugin 两个子目录插件因此漏收）。
+ *  带仓库前缀的 fragment 按 fullName 比对（防串味到其他仓库的 hint）；
+ *  不提取无前缀的裸 `#path:/`（归属不明）。子目录形态与 detectSubdirBundle 一致
+ *  （相对路径，根级 hint 需在根目录列表中命中，噪音 hint 404 自然落空）。 */
+export function extractSubdirHintsFromBundlePaths(text: string, fullName: string): string[] {
+  const out: string[] = [];
+  const target = fullName.toLowerCase();
+  for (const m of text.matchAll(
+    /(?:github:)?([\w.-]+)\/([\w.-]+)#path:\/([\w.-]+(?:\/[\w.-]+)*)/gi,
+  )) {
+    const [, owner, repo, rawSub] = m;
+    if (`${owner}/${repo}`.toLowerCase() !== target) continue;
+    const sub = rawSub.replace(/\/+$/, "");
+    if (!sub || sub.includes("..")) continue;
+    if (!out.includes(sub)) out.push(sub);
+  }
+  return out;
+}
+
 /** #311 · 批量收录申请：从编号清单（`1. dsh-xxx — 简介`）提取包名，
  *  结合 owner 构造 owner/repo 候选。owner 来源：正文里的 github.com/<owner>
  *  （批量提交常只给一个主页链接），否则 issue 作者 login。
@@ -220,7 +242,9 @@ async function fetchSubmissionReposBy(
         // #380 · 正文里的 GitHub URL 子目录线索（tree/blob 链接）按 repo 逐个提取——
         // 只认指向该 repo 自身的 URL，与其他仓库的链接区分
         const urlHints = extractSubdirHintsFromUrls(text, fn);
-        const allHints = [...new Set([...subdirHints, ...urlHints])];
+        // #521 · 安装命令的 #path:/<sub> bundle 语法 → 子目录 hint（官方安装写法即目录声明）
+        const bundleHints = extractSubdirHintsFromBundlePaths(text, fn);
+        const allHints = [...new Set([...subdirHints, ...urlHints, ...bundleHints])];
         if (allHints.length) {
           meta.subdirHints = [...new Set([...(meta.subdirHints ?? []), ...allHints])];
         }
