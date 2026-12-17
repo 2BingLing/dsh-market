@@ -76,8 +76,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  *  rev 3（#394）：安装命令解析新增 release TGZ 分支 + 变量引用下载行过滤 +
  *  README 抓取失败不再清空缓存中的已解析命令——bump 使被污染的缓存失效重检。
  *  rev 4（#408）：npx @deepseek-ai/dsh plugin 归一化 + curl|bash 管道行禁录——
- *  modlens/modsearch 等抓错命令的条目随重检自动修正。 */
-const DETECT_RULES_REV = 4;
+ *  modlens/modsearch 等抓错命令的条目随重检自动修正。
+ *  rev 5（#538）：代码块围栏按行解析——README 中的 ```text 块曾使全局正则配对错位、
+ *  其后所有命令块被吞（dsh-purge install.commands 丢失复发），bump 使空命令的
+ *  存量条目随重检恢复（受影响的不止 dsh-purge 一个）。 */
+const DETECT_RULES_REV = 5;
 const DATA_DIR = join(__dirname, "../../data");
 const CONCURRENCY = 10;
 const EXCLUDED_REPOS = new Set([
