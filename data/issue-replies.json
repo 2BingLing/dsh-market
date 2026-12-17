@@ -1,59 +1,41 @@
 {
-  "generatedAt": "2026-12-16T17:07:12.011Z",
+  "generatedAt": "2026-12-17T19:29:25.028Z",
   "replies": [
     {
       "issueNumbers": [
-        521
+        541
       ],
-      "fullName": "SimpleAI2026/SimpleDSHPlugins",
+      "fullName": "CAOGGL/dsh-audio-input",
       "type": "cordis-plugin",
-      "stars": 2,
-      "score": 51
+      "stars": 0,
+      "score": 34
     },
     {
       "issueNumbers": [
-        533
+        536
       ],
-      "fullName": "JQadoreQi/dsh-boot-film",
+      "fullName": "gifts1912/InkMap",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 50
+      "stars": 0,
+      "score": 39
     },
     {
       "issueNumbers": [
-        535
+        540
       ],
-      "fullName": "beacon-ai-labs/dsh-explore",
+      "fullName": "ArstraOBY/dsh-easy-style",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 33
+    },
+    {
+      "issueNumbers": [
+        539
+      ],
+      "fullName": "yishang1234/dsh-frostfall",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 56
-    },
-    {
-      "issueNumbers": [
-        530
-      ],
-      "fullName": "lishibin/dsh-modelops",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 57
-    },
-    {
-      "issueNumbers": [
-        531
-      ],
-      "fullName": "xiaozhizi220/dsh-session-subagent-manager",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
-    },
-    {
-      "issueNumbers": [
-        537
-      ],
-      "fullName": "3452908025/dsh-go-drink-water",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
     }
   ]
 }
