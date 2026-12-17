@@ -67,6 +67,46 @@ function cloneDestOf(command: string): string | null {
 }
 
 /**
+ * #538 · npm registry 探测：内置兜底 installPackageName 在 homepage 非 npmjs 时退化为
+ * plugin.name 盲装 npm——同名占位包（"stub": true，359 字节 tarball）或不存在包必败。
+ * cordis 内置安装前探测：404 → 包不存在；stub/placeholder → 占位包。两者都跳过盲装、
+ * 直接交 AI 复核（AI 能读 README 提取真实安装命令，如 dsh-purge 的 release TGZ）。
+ * 探测网络失败/超时 → 放行（不因探测问题阻断原本可用的安装路径）。
+ */
+export async function probeNpmRegistry(
+  pkg: string,
+  timeoutMs = 5000,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const url = `https://registry.npmjs.org/${encodeURIComponent(pkg)}`;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { Accept: "application/vnd.npm.install-v1+json" },
+    });
+    clearTimeout(timer);
+    if (res.status === 404) return { ok: false, reason: `npm 包不存在（registry 404）` };
+    if (!res.ok) return { ok: true }; // 5xx/限流等探测异常 → 放行
+    const meta = (await res.json()) as {
+      "dist-tags"?: { latest?: string };
+      versions?: Record<string, { stub?: boolean; description?: string }>;
+    };
+    const latest = meta["dist-tags"]?.latest;
+    const v = latest ? meta.versions?.[latest] : undefined;
+    if (v?.stub || /placeholder|stub|reserved for|temporary package/i.test(v?.description ?? "")) {
+      return {
+        ok: false,
+        reason: `npm 上是占位包（${latest ?? "?"}${v?.description ? `：${v.description.slice(0, 80)}` : ""}）`,
+      };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: true }; // 网络/超时 → 放行
+  }
+}
+
+/**
  * 从 cordis 安装命令提取真实包名（`dsh plugin --profile <p> add <pkg>` / `pnpm add <pkg>` 等）。
  * 市场数据里大量 name 字段是 "owner/repo" 格式，installPackageName 猜不出真实安装名，
  * 冒烟必须对"实际执行的安装"做验证 → 优先从命令本身提取。
@@ -375,6 +415,22 @@ export async function routeInstall(
     });
   }
   const useParsed = parsedFilter.pass.length > 0;
+  // #538 · 内置兜底前置防呆：无解析命令时 installPackageName 退化为 plugin.name 盲装 npm，
+  // 同名占位包/不存在包必败（dsh-purge 实例：npm 上 "dsh-purge" 是 stub 占位包）。cordis
+  // 条目内置安装前探测 registry，确认包真实存在且非占位才走盲装，否则直接交 AI 复核。
+  if (!useParsed && plugin.type !== "skill") {
+    const probe = await probeNpmRegistry(installPackageName(plugin));
+    if (!probe.ok) {
+      return {
+        mode: "builtin",
+        ok: false,
+        needAi: true,
+        reason: `npm registry 探测：${probe.reason}——已跳过对 "${installPackageName(
+          plugin,
+        )}" 的盲装，交 AI 复核（AI 应读 README/发行页提取真实安装命令，而不是按包名直装）`,
+      };
+    }
+  }
   // 内置兜底：skill → git clone <repo> <skillsDir>/<name>；cordis → dsh plugin add <pkgName>
   const result = useParsed
     ? await install(parsedFilter.pass, smoke)

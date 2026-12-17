@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+### 插件端（`@dsh-market/plugin@0.4.26` / `@dsh-market/core@0.4.22`）
+
+**FIX：install.commands 围栏配对错位——README 新增 ```text 块后命令整体丢失（#538，collector）**
+
+- **现象**：`kingcharleslzy-ai/dsh-purge` 的 `install.commands` 再次为空（#394 修过一次）——README 明明有标准 release TGZ 安装命令，直装却回退 `pnpm add dsh-purge`（npm 上是 359 字节 stub 占位包）必败。
+- **根因**：`extractInstallCommands` 用全局正则 `/```(?:bash|sh|...)?\s*\n([\s\S]*?)```/g` 配对代码块，语言组**可选**且无锚定——README 12 月改版新增「方式一：添加索引源」的 ```text 块后，其**结束 ``` 被误认为下一个代码块的开始**，此后所有围栏配对错位，方式二真正的命令块内容被整体吞掉（实测 `parseInstallCommands` 返回空）。
+- **修复**：代码块提取改为**按行解析围栏开合**（`^\s*```` 翻转 in/out），任何语言的块都正确配对；块内非安装命令（如 index.json 索引源）由 `isInstallCmd` 自然过滤。
+- 测试：install-parse 7/7（#538 text+缩进 sh 混合实例、多语言块混合）。
+
+**FIX：无命令条目 npm 盲装防呆——registry 探测拦截占位包（#538，core）**
+
+- **问题**：`installPackageName` 在 homepage 非 npmjs 时退化为 `plugin.name` 盲装 npm——对 11059 条无 `install.commands` 的 cordis 条目，npm 上同名占位包（stub）/不存在包必败还可能装错包。
+- **修复**：`probeNpmRegistry`——cordis 内置兜底安装前探测 `registry.npmjs.org/<pkg>`：404 → 包不存在；latest 版本 `stub: true` 或 description 含 placeholder/stub/reserved → 占位包。两者跳过盲装直接交 AI 复核（reason 指引 AI 读 README 提取真实命令）；探测网络失败/超时（5s）放行不阻断正常路径。
+- 测试：router 33/33（404/stub 拦截 + 网络失败放行 + 原兜底路径 mock 放行）。ui 0.4.26 抬 core 下限 `^0.4.22`。
+
 ### 插件端（`@dsh-market/plugin@0.4.25` / `@dsh-market/core@0.4.21`）
 
 **FIX（分发层）：数据超 jsDelivr 20MB 限制——国内镜像拒发，新收录投稿全部「看不见」**

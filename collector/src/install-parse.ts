@@ -83,9 +83,19 @@ export function extractInstallCommands(section: string): string[] {
     if (!cmds.includes(norm)) cmds.push(norm);
   };
 
-  // 1. 代码块内的行
-  for (const m of section.matchAll(/```(?:bash|sh|shell|console|zsh)?\s*\n([\s\S]*?)```/g)) {
-    for (const line of m[1].split(/\r?\n/)) push(line);
+  // 1. 代码块内的行——按行解析围栏（#538）：
+  //    旧实现用全局正则 /```(?:bash|sh|...)?\s*\n([\s\S]*?)```/g 配对，语言组可选 +
+  //    无锚定 → **未识别语言块（```text）的结束 ``` 被误认为下一个块的开始**，
+  //    此后全部配对错位、真正的命令块被吞（dsh-purge 安装段新增 ```text 索引源块后
+  //    install.commands 整体丢失，直装回退 npm 占位包必败）。按行扫描围栏开合，
+  //    任何语言的块都正确配对；块内非安装命令（如 index.json）由 isInstallCmd 过滤。
+  let inFence = false;
+  for (const line of section.split(/\r?\n/)) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) push(line);
   }
   // 2. $ / # 前缀的命令行
   for (const line of section.split(/\r?\n/)) {

@@ -91,3 +91,60 @@ describe("#408 · npx @deepseek-ai/dsh 归一化 + curl|bash 禁录", () => {
     expect(r.commands).toEqual(["npx skills add liustack/modsearch"]);
   });
 });
+
+describe("#538 · 围栏按行解析（未识别语言块的结束 ``` 不再吞掉后续命令块）", () => {
+  it("dsh-purge 实例：方式一的 ```text 块 + 方式二缩进 ```sh 命令块共存，TGZ 命令完整提取", () => {
+    const readme = [
+      "## 安装",
+      "",
+      "**让 AI 安装**，把下面这句话发给能操作本机的 Agent：",
+      "",
+      "> 帮我把 https://github.com/kingcharleslzy-ai/dsh-purge 的最新稳定版装到我正在用的 DSH。",
+      "",
+      "### 方式一：DSH 官方界面（首次安装）",
+      "",
+      "1. 打开 DSH 的「插件 → 发现 → 添加索引源」。",
+      "2. 在「添加索引源」粘贴这一行：",
+      "",
+      "   ```text",
+      "   https://kingcharleslzy-ai.github.io/dsh-purge/index.json",
+      "   ```",
+      "",
+      "3. 核对仓库后点「安装」。",
+      "",
+      "### 方式二：DSH 官方 CLI（首次安装）",
+      "",
+      "```sh",
+      'dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"',
+      "```",
+      "",
+      "本项目通过 GitHub 发行，**不要替换成 `add dsh-purge` 或 `add dsh-purge-community`**。",
+    ].join("\n");
+    const r = parseInstallCommands(readme);
+    expect(r.commands).toHaveLength(1);
+    expect(r.commands[0]).toContain("dsh-purge-community-1.8.13.tgz");
+    expect(r.commands[0]).toContain("releases/download");
+    // index.json 索引源（text 块内）不误收录为安装命令
+    expect(r.commands[0]).not.toContain("index.json");
+  });
+
+  it("text 块在前、多语言块混合时配对不错位", () => {
+    const readme = [
+      "## Install",
+      "",
+      "```text",
+      "some-index-url",
+      "```",
+      "",
+      "```sh",
+      "pnpm add @scope/pkg",
+      "```",
+      "",
+      "```bash",
+      "npm install other-pkg",
+      "```",
+    ].join("\n");
+    const r = parseInstallCommands(readme);
+    expect(r.commands).toEqual(["pnpm add @scope/pkg", "npm install other-pkg"]);
+  });
+});

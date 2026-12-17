@@ -39,6 +39,33 @@ const withCommands = (plugin: DshPlugin, commands: string[]): DshPlugin => ({
   install: { ...plugin.install, commands },
 });
 
+/** #538 · registry 探测 mock：按包名返回 200 真包 / 404 / stub 占位包 / 网络异常 */
+function stubRegistry(mode: "ok" | "404" | "stub" | "net-error", pkg = "feishu-doc") {
+  const impl = (url: string) => {
+    if (!url.includes("registry.npmjs.org")) throw new Error("unexpected fetch " + url);
+    if (mode === "404") return new Response("not found", { status: 404 });
+    if (mode === "stub")
+      return new Response(
+        JSON.stringify({
+          "dist-tags": { latest: "0.0.0-stage" },
+          versions: {
+            "0.0.0-stage": { stub: true, description: "Temporary package placeholder for staged publishing" },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    if (mode === "net-error") throw new TypeError("fetch failed");
+    return new Response(
+      JSON.stringify({
+        "dist-tags": { latest: "1.0.0" },
+        versions: { "1.0.0": { description: `${pkg} real plugin` } },
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  };
+  return () => vi.stubGlobal("fetch", vi.fn(impl as typeof fetch));
+}
+
 describe("routeInstall T0 路由", () => {
   it("已装 → mode=already，零命令执行", async () => {
     const cfg = makeCfg();
@@ -116,6 +143,8 @@ describe("routeInstall T0 路由", () => {
     const cfg = makeCfg();
     const profileDir = join(cfg.profilesDir, "web");
     mkdirSync(profileDir, { recursive: true });
+    // #538 · registry 探测放行（真包）：防呆通过后才走内置兜底
+    stubRegistry("ok")();
     // mock 模拟 dsh plugin add 真实落地：把依赖写进 profile package.json
     const runner: CommandRunner = {
       run: vi.fn(async (command: string) => {
@@ -130,12 +159,62 @@ describe("routeInstall T0 路由", () => {
       }),
     };
     const r = await routeInstall(cfg, cordisPlugin, { profile: "web", runner });
+    vi.unstubAllGlobals();
     expect(r.mode).toBe("builtin");
     expect(r.ok).toBe(true);
     expect(r.needAi).toBe(false);
     // 配方 = 内置规范命令
     const recipe = readRecipe(cfg, cordisPlugin.id);
     expect(recipe?.commands).toEqual(["dsh plugin --profile web add feishu-doc"]);
+  });
+
+  it("#538 · registry 404 → 不盲装 plugin.name，直接交 AI 复核", async () => {
+    const cfg = makeCfg();
+    stubRegistry("404")();
+    const runner = runnerMock();
+    const r = await routeInstall(cfg, cordisPlugin, { profile: "web", runner });
+    vi.unstubAllGlobals();
+    expect(r.mode).toBe("builtin");
+    expect(r.ok).toBe(false);
+    expect(r.needAi).toBe(true);
+    expect(r.reason).toContain("npm registry");
+    // 未执行任何安装命令
+    expect(runner.run).not.toHaveBeenCalled();
+  });
+
+  it("#538 · registry 返回 stub 占位包 → 不盲装，交 AI 复核并说明占位详情", async () => {
+    const cfg = makeCfg();
+    stubRegistry("stub")();
+    const runner = runnerMock();
+    const r = await routeInstall(cfg, cordisPlugin, { profile: "web", runner });
+    vi.unstubAllGlobals();
+    expect(r.needAi).toBe(true);
+    expect(r.reason).toContain("占位包");
+    expect(runner.run).not.toHaveBeenCalled();
+  });
+
+  it("#538 · registry 探测网络失败 → 放行，builtin 兜底照常执行", async () => {
+    const cfg = makeCfg();
+    const profileDir = join(cfg.profilesDir, "web");
+    mkdirSync(profileDir, { recursive: true });
+    stubRegistry("net-error")();
+    const runner: CommandRunner = {
+      run: vi.fn(async (command: string) => {
+        if (/dsh plugin/.test(command)) {
+          writeFileSync(
+            join(profileDir, "package.json"),
+            JSON.stringify({ dependencies: { "feishu-doc": "1.0.0" } }),
+            "utf8",
+          );
+        }
+        return { exitCode: 0, stdout: "ok", stderr: "" };
+      }),
+    };
+    const r = await routeInstall(cfg, cordisPlugin, { profile: "web", runner });
+    vi.unstubAllGlobals();
+    expect(r.mode).toBe("builtin");
+    expect(r.ok).toBe(true);
+    expect(r.needAi).toBe(false);
   });
 
   it("无解析命令 skill → builtin 兜底：内置 clone + SKILL.md 冒烟通过 → 配方", async () => {
