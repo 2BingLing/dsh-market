@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-12-17T22:55:22.318Z",
+  "generatedAt": "2026-12-18T22:57:09.357Z",
   "replies": [
     {
       "issueNumbers": [
-        541
+        546
       ],
-      "fullName": "CAOGGL/dsh-audio-input",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 34
-    },
-    {
-      "issueNumbers": [
-        536
-      ],
-      "fullName": "gifts1912/InkMap",
+      "fullName": "gifts1912/ai-notes-memo-todo-agent-task-manager-notehandoff",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 39
     },
     {
       "issueNumbers": [
-        540
+        542
+      ],
+      "fullName": "gifts1912/frontend-ui-design-linter-domcraft",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        552
       ],
       "fullName": "ArstraOBY/dsh-easy-style",
       "type": "cordis-plugin",
@@ -30,12 +30,48 @@
     },
     {
       "issueNumbers": [
-        539
+        551
       ],
-      "fullName": "yishang1234/dsh-frostfall",
+      "fullName": "TAKAKI753-alone/raw-to-social",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 56
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        550
+      ],
+      "fullName": "yuchengpersonal/dsh-workspace-folders",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        547
+      ],
+      "fullName": "gifts1912/ai-humanizer-chinese-rewrite-plaintone",
+      "type": "skill",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        544
+      ],
+      "fullName": "xiaoshenming/dsh-next-hint",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        553
+      ],
+      "fullName": "fantasone668-crypto/dsh-agy-native",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 27
     }
   ]
 }
