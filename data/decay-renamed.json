@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T17:00:00.000Z",
+  "generatedAt": "2026-12-19T17:30:00.000Z",
   "renamed": [
     {
       "fullName": "edsml-jz2321/QuoteMem",
@@ -12,6 +12,18 @@
       "newName": "him-steve/dsh-rem",
       "foundAt": "2026-12-13T17:00:00.000Z",
       "source": "issue #509（作者声明 + GitHub 301）"
+    },
+    {
+      "fullName": "gifts1912/ai-notes-memo-note-taking-quick-capture-memory-second-brain-timeline-noterecall",
+      "newName": "gifts1912/ai-notes-memo-todo-agent-task-manager-notehandoff",
+      "foundAt": "2026-12-19T17:30:00.000Z",
+      "source": "issue #545（作者声明 + GitHub 301）"
+    },
+    {
+      "fullName": "gifts1912/DomCraft",
+      "newName": "gifts1912/frontend-ui-design-linter-domcraft",
+      "foundAt": "2026-12-19T17:30:00.000Z",
+      "source": "issue #543（作者声明 + GitHub 301）"
     }
   ]
 }
