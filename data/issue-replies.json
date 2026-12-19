@@ -1,77 +1,14 @@
 {
-  "generatedAt": "2026-12-18T22:57:09.357Z",
+  "generatedAt": "2026-12-19T19:13:36.314Z",
   "replies": [
     {
       "issueNumbers": [
-        546
+        554
       ],
-      "fullName": "gifts1912/ai-notes-memo-todo-agent-task-manager-notehandoff",
+      "fullName": "Rheasilvia/dsh-swarmbeat",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 39
-    },
-    {
-      "issueNumbers": [
-        542
-      ],
-      "fullName": "gifts1912/frontend-ui-design-linter-domcraft",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 39
-    },
-    {
-      "issueNumbers": [
-        552
-      ],
-      "fullName": "ArstraOBY/dsh-easy-style",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 33
-    },
-    {
-      "issueNumbers": [
-        551
-      ],
-      "fullName": "TAKAKI753-alone/raw-to-social",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        550
-      ],
-      "fullName": "yuchengpersonal/dsh-workspace-folders",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
-    },
-    {
-      "issueNumbers": [
-        547
-      ],
-      "fullName": "gifts1912/ai-humanizer-chinese-rewrite-plaintone",
-      "type": "skill",
-      "stars": 0,
-      "score": 39
-    },
-    {
-      "issueNumbers": [
-        544
-      ],
-      "fullName": "xiaoshenming/dsh-next-hint",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        553
-      ],
-      "fullName": "fantasone668-crypto/dsh-agy-native",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 27
+      "stars": 1,
+      "score": 55
     }
   ]
 }
