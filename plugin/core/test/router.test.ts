@@ -41,7 +41,7 @@ const withCommands = (plugin: DshPlugin, commands: string[]): DshPlugin => ({
 
 /** #538 · registry 探测 mock：按包名返回 200 真包 / 404 / stub 占位包 / 网络异常 */
 function stubRegistry(mode: "ok" | "404" | "stub" | "net-error", pkg = "feishu-doc") {
-  const impl = (url: string) => {
+  const impl = async (url: string): Promise<Response> => {
     if (!url.includes("registry.npmjs.org")) throw new Error("unexpected fetch " + url);
     if (mode === "404") return new Response("not found", { status: 404 });
     if (mode === "stub")
@@ -63,7 +63,7 @@ function stubRegistry(mode: "ok" | "404" | "stub" | "net-error", pkg = "feishu-d
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
   };
-  return () => vi.stubGlobal("fetch", vi.fn(impl as typeof fetch));
+  return () => vi.stubGlobal("fetch", vi.fn(impl));
 }
 
 describe("routeInstall T0 路由", () => {

@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+### 插件端（`@dsh-market/plugin@0.4.27` / `@dsh-market/core@0.4.23`）
+
+**FIX：官方 @deepseek-ai/* 包被错配到第三方同名条目（#548，installed）**
+
+- **现象**：`scanInstalled` 把官方组合包 `@deepseek-ai/dsh-subagent-codex` / `@deepseek-ai/dsh-timeline` 记到第三方条目 `mjylfz/dsh-subagent-codex` / `houyanchao/dsh-timeline` 名下——出现在「已装」列表且可被「检查更新」，有把官方包替换成第三方同名包的风险。
+- **根因**：`OFFICIAL_BUNDLES` 白名单没收录这两个包；`matchMarketPluginInIndex` 的 scoped 退化匹配用 `pkg` 段（`dsh-subagent-codex`）撞上了第三方条目的 `name`，且条目安装命令无 scoped 声明（`github:` 形式）→ 消歧过滤放行。
+- **修复**：① `matchMarketPluginInIndex` 的 scoped 退化入口加官方 scope 防护——`@deepseek-ai/*` 一律不参与第三方匹配（比白名单治本，官方新包自动覆盖）；② `scanInstalled` 的 deps/bundles 循环整组跳过 `@deepseek-ai/*`（宿主组件不是市场插件，不进已装列表）。
+- 测试：installed 24/24（两个官方包防护、scanInstalled 集成、第三方同名包真实安装不被误伤）。
+
+**FIX：npm 包名安装的插件扫到却匹配不上目录（#549，installed）**
+
+- **现象**：经旧市场（npm `dshmarket`）/命令行/TGZ 安装的插件（`dsh-purge-community`、`@linxin666/dsh-client-ui-skill-explorer`、`@linxin666/dsh-client-ui-task-board`）在「已装」页全部落入「未收录」，无法管理/检查更新——profile 依赖里记的是 npm 包名，而条目 `name` 是仓库名，`name`/`fullName` 匹配永远落空。
+- **修复**：`buildMarketIndex` 新增 `byPkg` 反向索引——用 router 的 `extractInstallPkgName` 解析每个条目 `install.commands` 的 npm 包名（支持 scoped、`@latest` 剥离、release TGZ URL 包名）；`matchMarketPluginInIndex` 在 `name` 精确匹配之后、scoped 退化之前查 `byPkg`（条目自声明的安装事实优先于模糊推断）。
+- 测试：installed 24/24（#549 三个真实案例 + scanInstalled 集成）。ui 0.4.27 抬 core 下限 `^0.4.23`。
+
 ### 插件端（`@dsh-market/plugin@0.4.26` / `@dsh-market/core@0.4.22`）
 
 **FIX：install.commands 围栏配对错位——README 新增 ```text 块后命令整体丢失（#538，collector）**

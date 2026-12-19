@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { DshPlugin, MarketData } from "@dsh-market/schema";
 import type { ResolvedConfig } from "./config.js";
 import type { CommandRunner, InstalledPlugin } from "./types.js";
+import { extractInstallPkgName } from "./router.js";
 
 /** 扫描已装插件，并与市场数据匹配 */
 export function scanInstalled(
@@ -55,6 +56,11 @@ export function scanInstalled(
         const deps = { ...pkg.dependencies, ...pkg.devDependencies };
         const depNames = new Set(Object.keys(deps));
         for (const [dep, ver] of Object.entries(deps)) {
+          // #548 · 官方 scope（@deepseek-ai/*）是 DSH 宿主写进 profile 的组合包，不是
+          // 市场插件——整组跳过（比 OFFICIAL_BUNDLES 白名单治本：官方新包自动覆盖，
+          // 不会像 dsh-subagent-codex/dsh-timeline 那样被 scoped 退化错配到第三方同名条目，
+          // 进而被「检查更新」替换成第三方包）。
+          if (dep.toLowerCase().startsWith("@deepseek-ai/")) continue;
           // 只关注可能成为市场插件的依赖（#288）：名字形态像 DSH 插件，或能直接在市场
           // 目录命中——目录本身即白名单，比名字前缀可靠（billion-context / @liustack/modlens
           // 这类无 dsh 前缀的收录插件此前永远漏判）。
@@ -81,6 +87,8 @@ export function scanInstalled(
         // 已在 dependencies 中出现的包跳过（避免同一插件显示两条：依赖 + bundle）
         for (const bundle of pkg.dsh?.profile?.bundles ?? []) {
           // #288 · 与 deps 循环同口径：官方包先排除，再放宽为「形态像 or 目录命中」
+          // #548 · 官方 scope 整组跳过（同 deps 循环）
+          if (bundle.toLowerCase().startsWith("@deepseek-ai/")) continue;
           if (OFFICIAL_BUNDLES.has(bundle)) continue;
           if (depNames.has(bundle)) continue; // 去重：依赖里已有版本信息
           const plugin = matchMarketPluginInIndex(bundle, index);
@@ -118,24 +126,41 @@ export function splitNameVersion(name: string): {
  * 市场里重名不同仓库的条目很多（如 dsh-context 同时挂着 bowenliang123/dsh-context
  * 和 qiangweiliu/dsh-context），早先的 `Map<string, DshPlugin>` 会让后者覆盖前者，
  * 于是「已装」被记到 0 星的同名条目上，用户真正安装的那张卡片永远显示「安装」。
+ * `byPkg`（#549）：从条目 install.commands 解析出的 **npm 包名** → 条目反向索引——
+ * 用户经旧市场/命令行/npm 直装时，profile 依赖里记的是包名（如 dsh-purge-community、
+ * @linxin666/dsh-client-ui-skill-explorer），而条目 name 常是仓库名，只靠 name/fullName
+ * 匹配永远落空、被归入「未收录」。解析复用 router 的 extractInstallPkgName
+ * （支持 scoped、@latest 后缀、release TGZ URL 包名）。
  */
 export interface MarketIndex {
   byName: Map<string, DshPlugin[]>;
   byFull: Map<string, DshPlugin>;
+  byPkg?: Map<string, DshPlugin[]>;
 }
 
 /** 由市场数据构建匹配索引 */
 export function buildMarketIndex(market?: MarketData | null): MarketIndex {
   const byName = new Map<string, DshPlugin[]>();
   const byFull = new Map<string, DshPlugin>();
+  const byPkg = new Map<string, DshPlugin[]>();
   for (const p of market?.plugins ?? []) {
     byFull.set(p.fullName.toLowerCase(), p);
     const key = p.name.toLowerCase();
     const bucket = byName.get(key);
     if (bucket) bucket.push(p);
     else byName.set(key, [p]);
+    // #549 · install.commands 解析出的 npm 包名 → 条目（含 TGZ 包名、scoped、@latest 剥离）
+    for (const cmd of p.install?.commands ?? []) {
+      const pkg = extractInstallPkgName(cmd);
+      if (!pkg) continue;
+      const k = pkg.toLowerCase();
+      const b = byPkg.get(k);
+      if (b) {
+        if (!b.includes(p)) b.push(p);
+      } else byPkg.set(k, [p]);
+    }
   }
-  return { byName, byFull };
+  return { byName, byFull, byPkg };
 }
 
 /**
@@ -155,7 +180,17 @@ export function matchMarketPluginInIndex(dep: string, index: MarketIndex): DshPl
   if (directFull) return directFull;
   const directName = pickBest(index.byName.get(d), dep);
   if (directName) return directName;
+  // #549 · npm 包名反向索引：目录条目 name 常是仓库名，用户装的是 npm 包名
+  //（TGZ/命令行/旧市场）——install.commands 解析出的包名是条目自己声明的安装事实，
+  // 比 scoped 退化匹配可信。放在 scoped 退化**之前**（精确声明优先于模糊推断）。
+  const byPkg = index.byPkg?.get(d);
+  if (byPkg) return pickBest(byPkg, dep);
   if (d.startsWith("@")) {
+    // #548 · 官方 scope 一律不参与第三方目录匹配：@deepseek-ai/* 是 DSH 宿主自己
+    // 写进 profile 的组合包，scoped 退化会用 pkg 段撞上第三方同名条目
+    //（dsh-subagent-codex / dsh-timeline / dsh-web-app 实测），有被「更新」替换成
+    // 第三方同名包的风险。OFFICIAL_BUNDLES 白名单只兜已知包名，scope 防护才治本。
+    if (d.startsWith("@deepseek-ai/")) return null;
     // "@scope/pkg".split("/") = ["@scope","pkg"] —— @ 是首 token 前缀，需先去掉 @ 再拆
     const [scope, ...rest] = d.slice(1).split("/");
     const pkg = rest.join("/");

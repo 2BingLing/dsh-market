@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveConfig } from "../src/config.js";
-import { scanInstalled, matchMarketPlugin } from "../src/installed.js";
+import { scanInstalled, matchMarketPlugin, buildMarketIndex, matchMarketPluginInIndex } from "../src/installed.js";
 import type { DshPlugin, MarketData } from "@dsh-market/schema";
 
 /** 构造一个市场条目（缩略，够 scanInstalled 用即可） */
@@ -293,5 +293,143 @@ describe("scoped 依赖不被同名裸包名的第三方仓库认领", () => {
     setupProfile(cfg, { dependencies: { "@dsh-remote/plugin": "^0.1.0" } });
     const hit = scanInstalled(cfg, marketData).find((i) => i.localName === "@dsh-remote/plugin");
     expect(hit?.pluginId).toBe("dsh-remote/plugin");
+  });
+});
+
+describe("#548 · 官方 @deepseek-ai/* scope 不参与第三方匹配", () => {
+  const thirdPartySubagent = plugin({
+    id: "mjylfz/dsh-subagent-codex",
+    name: "dsh-subagent-codex",
+    stars: 5,
+    commands: ["dsh plugin --profile desktop add github:mjylfz/dsh-subagent-codex"],
+  });
+  const thirdPartyTimeline = plugin({
+    id: "houyanchao/dsh-timeline",
+    name: "dsh-timeline",
+    stars: 64,
+    commands: ["dsh plugin --profile web add dsh-timeline"],
+  });
+  const marketData: MarketData = {
+    schemaVersion: 2,
+    generatedAt: new Date().toISOString(),
+    plugins: [thirdPartySubagent, thirdPartyTimeline],
+  };
+
+  it("@deepseek-ai/dsh-subagent-codex 不命中第三方同名条目 mjylfz/dsh-subagent-codex", () => {
+    const index = buildMarketIndex(marketData);
+    expect(matchMarketPluginInIndex("@deepseek-ai/dsh-subagent-codex", index)).toBeNull();
+  });
+
+  it("@deepseek-ai/dsh-timeline 不命中第三方同名条目 houyanchao/dsh-timeline", () => {
+    const index = buildMarketIndex(marketData);
+    expect(matchMarketPluginInIndex("@deepseek-ai/dsh-timeline", index)).toBeNull();
+  });
+
+  it("scanInstalled：官方 scope 包完全不进已装列表（deps 与 bundles 同口径）", () => {
+    const cfg = makeCfg();
+    setupProfile(cfg, {
+      dependencies: {
+        "@deepseek-ai/dsh-subagent-codex": "0.2.0",
+        "@deepseek-ai/dsh-timeline": "0.3.0",
+        "dsh-purge-community": "1.8.13",
+      },
+      dsh: { profile: { bundles: ["@deepseek-ai/dsh-web-app", "@deepseek-ai/dsh-timeline"] } },
+    });
+    const hits = scanInstalled(cfg, marketData);
+    expect(hits.find((i) => i.localName === "@deepseek-ai/dsh-subagent-codex")).toBeUndefined();
+    expect(hits.find((i) => i.localName === "@deepseek-ai/dsh-timeline")).toBeUndefined();
+    expect(hits.find((i) => i.localName === "@deepseek-ai/dsh-web-app")).toBeUndefined();
+    // 第三方条目不再被官方包顶名（pluginId 保持 null 直到真正安装）
+    expect(hits.every((i) => i.pluginId !== "mjylfz/dsh-subagent-codex")).toBe(true);
+    expect(hits.every((i) => i.pluginId !== "houyanchao/dsh-timeline")).toBe(true);
+  });
+
+  it("第三方同名包真实安装时仍能正常匹配（防护不误伤）", () => {
+    const cfg = makeCfg();
+    setupProfile(cfg, { dependencies: { "dsh-timeline": "1.0.0" } });
+    const hit = scanInstalled(cfg, marketData).find((i) => i.localName === "dsh-timeline");
+    expect(hit?.pluginId).toBe("houyanchao/dsh-timeline");
+  });
+});
+
+describe("#549 · install.commands 解析 npm 包名反向索引", () => {
+  it("TGZ 安装的 dsh-purge-community 命中 kingcharleslzy-ai/dsh-purge（name 是仓库名）", () => {
+    const purge = plugin({
+      id: "kingcharleslzy-ai/dsh-purge",
+      name: "dsh-purge",
+      stars: 12,
+      commands: [
+        'dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"',
+      ],
+    });
+    const index = buildMarketIndex({ schemaVersion: 2, generatedAt: new Date().toISOString(), plugins: [purge] });
+    expect(matchMarketPluginInIndex("dsh-purge-community", index)?.id).toBe("kingcharleslzy-ai/dsh-purge");
+  });
+
+  it("@linxin666/dsh-client-ui-skill-explorer（@latest）命中 flin7194-creator/dsh-skill-explorer-card", () => {
+    const p = plugin({
+      id: "flin7194-creator/dsh-skill-explorer-card",
+      name: "dsh-skill-explorer-card",
+      commands: ["dsh plugin --profile web add @linxin666/dsh-client-ui-skill-explorer@latest"],
+    });
+    const index = buildMarketIndex({ schemaVersion: 2, generatedAt: new Date().toISOString(), plugins: [p] });
+    expect(
+      matchMarketPluginInIndex("@linxin666/dsh-client-ui-skill-explorer", index)?.id,
+    ).toBe("flin7194-creator/dsh-skill-explorer-card");
+  });
+
+  it("@linxin666/dsh-client-ui-task-board 命中 ding7015869-alt/dsh-task-board", () => {
+    const p = plugin({
+      id: "ding7015869-alt/dsh-task-board",
+      name: "dsh-task-board",
+      commands: ["dsh plugin --profile web add @linxin666/dsh-client-ui-task-board"],
+    });
+    const index = buildMarketIndex({ schemaVersion: 2, generatedAt: new Date().toISOString(), plugins: [p] });
+    expect(matchMarketPluginInIndex("@linxin666/dsh-client-ui-task-board", index)?.id).toBe(
+      "ding7015869-alt/dsh-task-board",
+    );
+  });
+
+  it("scanInstalled 集成：三个旧市场安装的插件全部进入已装匹配", () => {
+    const marketData: MarketData = {
+      schemaVersion: 2,
+      generatedAt: new Date().toISOString(),
+      plugins: [
+        plugin({
+          id: "kingcharleslzy-ai/dsh-purge",
+          name: "dsh-purge",
+          commands: [
+            'dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.8.13/dsh-purge-community-1.8.13.tgz"',
+          ],
+        }),
+        plugin({
+          id: "flin7194-creator/dsh-skill-explorer-card",
+          name: "dsh-skill-explorer-card",
+          commands: ["dsh plugin --profile web add @linxin666/dsh-client-ui-skill-explorer@latest"],
+        }),
+        plugin({
+          id: "ding7015869-alt/dsh-task-board",
+          name: "dsh-task-board",
+          commands: ["dsh plugin --profile web add @linxin666/dsh-client-ui-task-board"],
+        }),
+      ],
+    };
+    const cfg = makeCfg();
+    setupProfile(cfg, {
+      dependencies: {
+        "dsh-purge-community": "1.8.13",
+        "@linxin666/dsh-client-ui-skill-explorer": "0.4.27",
+        "@linxin666/dsh-client-ui-task-board": "0.4.27",
+      },
+    });
+    const hits = scanInstalled(cfg, marketData);
+    const byName = new Map(hits.map((h) => [h.localName, h]));
+    expect(byName.get("dsh-purge-community")?.pluginId).toBe("kingcharleslzy-ai/dsh-purge");
+    expect(byName.get("@linxin666/dsh-client-ui-skill-explorer")?.pluginId).toBe(
+      "flin7194-creator/dsh-skill-explorer-card",
+    );
+    expect(byName.get("@linxin666/dsh-client-ui-task-board")?.pluginId).toBe(
+      "ding7015869-alt/dsh-task-board",
+    );
   });
 });
