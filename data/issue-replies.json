@@ -1,14 +1,59 @@
 {
-  "generatedAt": "2026-12-19T22:09:07.869Z",
+  "generatedAt": "2026-12-20T22:27:45.212Z",
   "replies": [
     {
       "issueNumbers": [
-        554
+        560
       ],
-      "fullName": "Rheasilvia/dsh-swarmbeat",
+      "fullName": "kotinder/dsh-roomcomm",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        561
+      ],
+      "fullName": "Chihhor/dsh-prompt-studio",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        558
+      ],
+      "fullName": "moyuer233/dsh-ui-enhance",
       "type": "cordis-plugin",
       "stars": 1,
-      "score": 55
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        557
+      ],
+      "fullName": "BullModel/dsh-plugin-bullmodel",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 33
+    },
+    {
+      "issueNumbers": [
+        555
+      ],
+      "fullName": "zhangjunmiao123/dsh-enter-swap",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        556
+      ],
+      "fullName": "ershisiqiaomingyue/dsh-running-status",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 35
     }
   ]
 }
