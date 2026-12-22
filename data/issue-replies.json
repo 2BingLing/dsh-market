@@ -1,23 +1,50 @@
 {
-  "generatedAt": "2026-12-22T01:32:07.228Z",
+  "generatedAt": "2026-12-22T23:59:31.859Z",
   "replies": [
     {
       "issueNumbers": [
-        564
+        569
       ],
-      "fullName": "Stormlittleliu/agent-lavatory",
+      "fullName": "SamuelChung2010/dsh-better-github",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 57
     },
     {
       "issueNumbers": [
-        563
+        566
       ],
-      "fullName": "keqi-6/dsh-model-availability",
+      "fullName": "justsosoG/dsh-smart-notifier",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 34
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        569
+      ],
+      "fullName": "contraliz/dsh-gh",
+      "type": "cordis-plugin",
+      "stars": 4,
+      "score": 41
+    },
+    {
+      "issueNumbers": [
+        568
+      ],
+      "fullName": "justsosoG/dsh-history-search",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        565
+      ],
+      "fullName": "wu1234123/dsh-plugin-mecha-theme",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 31
     }
   ]
 }
