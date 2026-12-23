@@ -1,50 +1,41 @@
 {
-  "generatedAt": "2026-12-22T23:59:31.859Z",
+  "generatedAt": "2026-12-23T23:58:14.268Z",
   "replies": [
     {
       "issueNumbers": [
-        569
+        574
       ],
-      "fullName": "SamuelChung2010/dsh-better-github",
+      "fullName": "beyongnd/dsh-go-routine",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 59
+    },
+    {
+      "issueNumbers": [
+        573
+      ],
+      "fullName": "beyongnd/dsh-wristhub",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 59
+    },
+    {
+      "issueNumbers": [
+        572
+      ],
+      "fullName": "beyongnd/dsh-winready",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 57
     },
     {
       "issueNumbers": [
-        566
+        570
       ],
-      "fullName": "justsosoG/dsh-smart-notifier",
+      "fullName": "NateYip/dsh-acp-switch",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        569
-      ],
-      "fullName": "contraliz/dsh-gh",
-      "type": "cordis-plugin",
-      "stars": 4,
-      "score": 41
-    },
-    {
-      "issueNumbers": [
-        568
-      ],
-      "fullName": "justsosoG/dsh-history-search",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 37
-    },
-    {
-      "issueNumbers": [
-        565
-      ],
-      "fullName": "wu1234123/dsh-plugin-mecha-theme",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 31
+      "score": 4
     }
   ]
 }
