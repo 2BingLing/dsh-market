@@ -1,50 +1,86 @@
 {
-  "generatedAt": "2026-12-25T00:36:03.868Z",
+  "generatedAt": "2026-12-25T23:39:28.407Z",
   "replies": [
     {
       "issueNumbers": [
-        577
+        585
       ],
-      "fullName": "setoya/dsh-panel-updater",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 58
-    },
-    {
-      "issueNumbers": [
-        578
-      ],
-      "fullName": "Stormlittleliu/agent-lavatory",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 60
-    },
-    {
-      "issueNumbers": [
-        576
-      ],
-      "fullName": "a-big-fish/dsh-vice-timeline",
+      "fullName": "exoticknight/dsh-just-chat",
       "type": "cordis-plugin",
       "stars": 2,
       "score": 62
     },
     {
       "issueNumbers": [
-        579
+        586
       ],
-      "fullName": "yogurt-42/ai-daily-digest",
+      "fullName": "exoticknight/dsh-better-left-sidebar",
       "type": "cordis-plugin",
       "stars": 1,
-      "score": 53
+      "score": null
     },
     {
       "issueNumbers": [
-        575
+        588
       ],
-      "fullName": "beyongnd/dsh-shift-planner",
+      "fullName": "exoticknight/dsh-labnana",
+      "type": "cordis-plugin",
+      "stars": 3,
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        584
+      ],
+      "fullName": "exoticknight/dsh-system1",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 35
+    },
+    {
+      "issueNumbers": [
+        583
+      ],
+      "fullName": "ranranyya/dsh-taskbridge",
+      "type": "cordis-plugin",
+      "stars": 10,
+      "score": 82
+    },
+    {
+      "issueNumbers": [
+        580
+      ],
+      "fullName": "chen1pengvincent/dsh-archived-manager",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        587
+      ],
+      "fullName": "exoticknight/dsh-theme-eink-retro",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 52
+    },
+    {
+      "issueNumbers": [
+        582
+      ],
+      "fullName": "Brickkkkkk/DeepChat",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 23
+    },
+    {
+      "issueNumbers": [
+        581
+      ],
+      "fullName": "chen1pengvincent/dsh-model-sync-plugin",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 34
     }
   ]
 }
