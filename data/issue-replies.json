@@ -1,41 +1,50 @@
 {
-  "generatedAt": "2026-12-23T23:58:14.268Z",
+  "generatedAt": "2026-12-25T00:36:03.868Z",
   "replies": [
     {
       "issueNumbers": [
-        574
+        577
       ],
-      "fullName": "beyongnd/dsh-go-routine",
+      "fullName": "setoya/dsh-panel-updater",
       "type": "cordis-plugin",
       "stars": 1,
-      "score": 59
+      "score": 58
     },
     {
       "issueNumbers": [
-        573
+        578
       ],
-      "fullName": "beyongnd/dsh-wristhub",
+      "fullName": "Stormlittleliu/agent-lavatory",
       "type": "cordis-plugin",
       "stars": 1,
-      "score": 59
+      "score": 60
     },
     {
       "issueNumbers": [
-        572
+        576
       ],
-      "fullName": "beyongnd/dsh-winready",
+      "fullName": "a-big-fish/dsh-vice-timeline",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 57
+      "stars": 2,
+      "score": 62
     },
     {
       "issueNumbers": [
-        570
+        579
       ],
-      "fullName": "NateYip/dsh-acp-switch",
+      "fullName": "yogurt-42/ai-daily-digest",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 53
+    },
+    {
+      "issueNumbers": [
+        575
+      ],
+      "fullName": "beyongnd/dsh-shift-planner",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 4
+      "score": 36
     }
   ]
 }
