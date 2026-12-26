@@ -1,86 +1,41 @@
 {
-  "generatedAt": "2026-12-25T23:39:28.407Z",
+  "generatedAt": "2026-12-26T22:54:19.775Z",
   "replies": [
     {
       "issueNumbers": [
-        585
+        592
       ],
-      "fullName": "exoticknight/dsh-just-chat",
+      "fullName": "saya-ch/dsh-mobile",
       "type": "cordis-plugin",
-      "stars": 2,
-      "score": 62
+      "stars": 1168,
+      "score": 94
     },
     {
       "issueNumbers": [
-        586
+        591
       ],
-      "fullName": "exoticknight/dsh-better-left-sidebar",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": null
-    },
-    {
-      "issueNumbers": [
-        588
-      ],
-      "fullName": "exoticknight/dsh-labnana",
-      "type": "cordis-plugin",
-      "stars": 3,
-      "score": 58
-    },
-    {
-      "issueNumbers": [
-        584
-      ],
-      "fullName": "exoticknight/dsh-system1",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
-    },
-    {
-      "issueNumbers": [
-        583
-      ],
-      "fullName": "ranranyya/dsh-taskbridge",
-      "type": "cordis-plugin",
-      "stars": 10,
-      "score": 82
-    },
-    {
-      "issueNumbers": [
-        580
-      ],
-      "fullName": "chen1pengvincent/dsh-archived-manager",
+      "fullName": "Esa-M-JZ/dsh-task-eta",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 37
     },
     {
       "issueNumbers": [
-        587
+        590
       ],
-      "fullName": "exoticknight/dsh-theme-eink-retro",
+      "fullName": "m0n6767/dsh-custom-background",
       "type": "cordis-plugin",
-      "stars": 1,
-      "score": 52
+      "stars": 0,
+      "score": 7
     },
     {
       "issueNumbers": [
-        582
+        589
       ],
-      "fullName": "Brickkkkkk/DeepChat",
+      "fullName": "ranranyya/dsh-taskbridge",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 23
-    },
-    {
-      "issueNumbers": [
-        581
-      ],
-      "fullName": "chen1pengvincent/dsh-model-sync-plugin",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 34
+      "stars": 10,
+      "score": 82
     }
   ]
 }
