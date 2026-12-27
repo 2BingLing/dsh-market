@@ -1,41 +1,59 @@
 {
-  "generatedAt": "2026-12-26T22:54:19.775Z",
+  "generatedAt": "2026-12-27T23:04:35.020Z",
   "replies": [
     {
       "issueNumbers": [
-        592
+        600
       ],
-      "fullName": "saya-ch/dsh-mobile",
+      "fullName": "realmcu/dsh-honeygui-designer",
       "type": "cordis-plugin",
-      "stars": 1168,
-      "score": 94
+      "stars": 1,
+      "score": 57
     },
     {
       "issueNumbers": [
-        591
+        595
       ],
-      "fullName": "Esa-M-JZ/dsh-task-eta",
+      "fullName": "zhangxun-ai/hongyan-mcp",
+      "type": "skill",
+      "stars": 0,
+      "score": 38
+    },
+    {
+      "issueNumbers": [
+        598
+      ],
+      "fullName": "WhitePlusMS/dsh-git-graph",
+      "type": "cordis-plugin",
+      "stars": 11,
+      "score": 75
+    },
+    {
+      "issueNumbers": [
+        599
+      ],
+      "fullName": "Esa-M-JZ/agent-skill-router",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 37
     },
     {
       "issueNumbers": [
-        590
+        597
       ],
-      "fullName": "m0n6767/dsh-custom-background",
+      "fullName": "setLylToxlx/dsh-idea-check",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 7
+      "stars": 1,
+      "score": 59
     },
     {
       "issueNumbers": [
-        589
+        596
       ],
-      "fullName": "ranranyya/dsh-taskbridge",
+      "fullName": "jiwangyihao/dsh-omp-search",
       "type": "cordis-plugin",
-      "stars": 10,
-      "score": 82
+      "stars": 0,
+      "score": 34
     }
   ]
 }
