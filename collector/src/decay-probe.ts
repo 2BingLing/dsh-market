@@ -335,3 +335,143 @@ export async function batchProbeRepos(
   stats.elapsedMs = Date.now() - t0;
   return { map, unprobed: [...unprobed], stats };
 }
+
+export interface BatchFileTextStats {
+  total: number;
+  requests: number;
+  fetched: number;
+  rateLimited: boolean;
+  budgetExceeded: boolean;
+  elapsedMs: number;
+}
+
+export interface BatchFileTextResult {
+  /** fullName → 文件文本（拿到且非空） */
+  map: Map<string, string>;
+  stats: BatchFileTextStats;
+}
+
+/**
+ * #603 · GraphQL 批量拉取各仓库根目录小文件文本（如 package.json）——每批 100 仓库。
+ * 背景：DETECT_RULES_REV bump 只让「扫描候选」重检，B2 直补的存量条目从上一轮 prev 记录
+ * 直接复活、完全绕过 rulesRev（#603 实测 bump 后 SwarmBeat 的 dshEngines 仍是旧值）。
+ * 用本函数在组装前按新规则批量重提取 dshEngines：2.6 万条 = ~260 次请求（REST 需 2.6 万次
+ * 直接撞配额）。token 未配置时不发请求直接返回空（调用方按原样保留 prev 值处理）。
+ */
+export async function batchFetchFileText(
+  fullNames: string[],
+  fileName: string,
+  opts: BatchProbeOpts = {},
+): Promise<BatchFileTextResult> {
+  const t0 = Date.now();
+  const map = new Map<string, string>();
+  const stats: BatchFileTextStats = {
+    total: [...new Set(fullNames)].length,
+    requests: 0,
+    fetched: 0,
+    rateLimited: false,
+    budgetExceeded: false,
+    elapsedMs: 0,
+  };
+  if (!/^[A-Za-z0-9_.-]+$/.test(fileName)) throw new Error(`非法文件名: ${fileName}`);
+  const token = opts.token ?? process.env.GITHUB_TOKEN;
+  if (!token || stats.total === 0) return { map, stats };
+
+  const batchSize = opts.batchSize ?? DEFAULT_BATCH_SIZE;
+  const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY;
+  const delayMs = opts.delayMs ?? DEFAULT_DELAY_MS;
+  const retryBaseMs = opts.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
+  const deadline = Date.now() + (opts.budgetMs ?? DEFAULT_BUDGET_MS);
+  const doFetch = opts.fetchImpl ?? fetch;
+
+  const unique = [...new Set(fullNames)];
+  const batches = chunk(unique, batchSize);
+  let stop = false;
+  let next = 0;
+
+  const runBatch = async (names: string[]) => {
+    const parts = names.map((f, i) => {
+      const slash = f.indexOf("/");
+      const owner = slash === -1 ? f : f.slice(0, slash);
+      const name = slash === -1 ? "" : f.slice(slash + 1);
+      return `r${i}: repository(owner: "${owner}", name: "${name}") { obj: object(expression: "HEAD:${fileName}") { ... on Blob { text } } }`;
+    });
+    const query = `{ ${parts.join(" ")} }`;
+    let transient = 0;
+    while (!stop) {
+      if (Date.now() > deadline) {
+        stats.budgetExceeded = true;
+        stop = true;
+        return;
+      }
+      stats.requests++;
+      try {
+        const res = await doFetch("https://api.github.com/graphql", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            "User-Agent": "dsh-market-probe",
+          },
+          body: JSON.stringify({ query }),
+        });
+        if (res.status === 429 || res.status === 403) {
+          const rem = res.headers.get("x-ratelimit-remaining");
+          if (rem === "0") {
+            stats.rateLimited = true;
+            stop = true;
+            return;
+          }
+          const retryAfter = Number(res.headers.get("retry-after") ?? "5");
+          await sleep(Math.min(retryAfter * 1000, Math.max(deadline - Date.now(), 0)));
+          continue;
+        }
+        if (!res.ok) {
+          transient++;
+          if (transient > 3) return;
+          await sleep(retryBaseMs * transient);
+          continue;
+        }
+        const body = (await res.json()) as {
+          data?: Record<string, { obj?: { text?: string } | null } | null>;
+          errors?: Array<{ type?: string }>;
+        };
+        if (isFatalGraphQLError(body.errors)) {
+          stats.rateLimited = true;
+          stop = true;
+          return;
+        }
+        const data = body.data ?? {};
+        names.forEach((fn, i) => {
+          const text = data[`r${i}`]?.obj?.text;
+          if (typeof text === "string" && text) {
+            map.set(fn.toLowerCase(), text);
+            stats.fetched++;
+          }
+        });
+        return;
+      } catch {
+        transient++;
+        if (transient > 3) return;
+        await sleep(retryBaseMs * transient);
+      }
+    }
+  };
+
+  const runners = Array.from({ length: Math.min(concurrency, batches.length) }, async () => {
+    while (!stop) {
+      const i = next++;
+      if (i >= batches.length) break;
+      if (Date.now() > deadline) {
+        stats.budgetExceeded = true;
+        stop = true;
+        break;
+      }
+      await runBatch(batches[i]);
+      if (delayMs > 0 && !stop) await sleep(delayMs);
+    }
+  });
+  await Promise.all(runners);
+  stats.elapsedMs = Date.now() - t0;
+  return { map, stats };
+}

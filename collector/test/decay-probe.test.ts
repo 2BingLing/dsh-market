@@ -244,3 +244,48 @@ describe("scanDecay × 批量探测（端到端语义）", () => {
     expect(r.checked).toBe(3); // 全部有结论（健康/失效/未核实），覆盖度透明
   });
 });
+
+describe("#603 · batchFetchFileText（批量拉 package.json 供存量 dshEngines 重提取）", () => {
+  it("解析 alias 对应文本、跳过无 package.json 的仓库", async () => {
+    const { batchFetchFileText } = await import("../src/decay-probe.js");
+    const texts: Record<string, string> = {
+      "o1/r1": '{"engines":{"dsh":"^0.3.0-rc.1 || ^0.4.0-rc.1"}}',
+      "o2/r2": '{"devDependencies":{"@deepseek-ai/dsh":"0.3.0-rc.3"}}',
+    };
+    const fetchImpl = (async (_url: string, init?: RequestInit) => {
+      const q = JSON.parse(String(init?.body)).query as string;
+      const data: Record<string, unknown> = {};
+      for (const m of q.matchAll(/r(\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)/g)) {
+        const key = `${m[2]}/${m[3]}`;
+        data[`r${m[1]}`] = { obj: texts[key] ? { text: texts[key] } : null };
+      }
+      return new Response(JSON.stringify({ data }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const res = await batchFetchFileText(["o1/r1", "o2/r2", "o3/r3"], "package.json", {
+      token: "test-token",
+      delayMs: 0,
+      fetchImpl,
+    });
+    expect(res.map.get("o1/r1")).toBe(texts["o1/r1"]);
+    expect(res.map.get("o2/r2")).toBe(texts["o2/r2"]);
+    expect(res.map.has("o3/r3")).toBe(false);
+    expect(res.stats.fetched).toBe(2);
+  });
+
+  it("配额耗尽（403 remaining=0）→ 标记 rateLimited 并停止", async () => {
+    const { batchFetchFileText } = await import("../src/decay-probe.js");
+    const fetchImpl = (async () =>
+      new Response("rate limit", {
+        status: 403,
+        headers: { "x-ratelimit-remaining": "0" },
+      })) as unknown as typeof fetch;
+    const res = await batchFetchFileText(["o1/r1", "o2/r2"], "package.json", {
+      token: "test-token",
+      delayMs: 0,
+      retryBaseMs: 1,
+      fetchImpl,
+    });
+    expect(res.stats.rateLimited).toBe(true);
+  });
+});

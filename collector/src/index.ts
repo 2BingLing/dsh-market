@@ -29,7 +29,7 @@ import { mergeCorrections, type DataCorrections } from "./sources/corrections.js
 import { detectPlugin, isCordisPackageJson, isSkillInstallCommand, detectNeedsConfig, detectUsageNeedsConfig, detectRiskyInstall, detectCrossEcosystem, detectSubdirBundle, extractDshEngines, CORDIS_MARKERS } from "./detect.js";
 import { computePracticalScore, computeP99Stars } from "./scoring.js";
 import { cached, cacheGet, cacheSet } from "./cache.js";
-import { batchProbeRepos } from "./decay-probe.js";
+import { batchProbeRepos, batchFetchFileText } from "./decay-probe.js";
 import { runPool } from "./pool.js";
 import { translateWithDeepSeek } from "./llm.js";
 import { parseInstallCommands } from "./install-parse.js";
@@ -1221,6 +1221,59 @@ async function main() {
       : detected;
   if (detected.length !== detectedFinal.length) {
     console.log(`  decay/迁移过滤：${detected.length - detectedFinal.length} 条不写入本轮数据`);
+  }
+
+  // #603 · rulesRev 升级后的存量 dshEngines 刷新（修 B2 直补绕过 rulesRev 的盲区）：
+  // B2 pushRestore 直接 `{ ...prev, lastCheckedAt: now }` 复用上一轮记录——上一轮 2.6 万个
+  // 条目由 B2 补回、bump rulesRev 完全刷不到它们（本轮实测 SwarmBeat 因此仍是旧值）。
+  // 对所有 dshEnginesSource !== "engines"（非显式声明来源）且 detect 缓存 rev 过期的条目，
+  // GraphQL 批量拉 package.json（100/批，不撞 REST 配额）按新规则重提取，并回写缓存 rev
+  //（source 已是 "engines" 的条目值来自显式声明、不会因解析规则变化而失效，跳过省配额）。
+  try {
+    const DETECT_TTL = 7 * 24 * 3600_000;
+    const stale = detectedFinal.filter((d) => {
+      if (d.plugin.type === "skill") return false;
+      if (d.plugin.install.dshEnginesSource === "engines") return false;
+      const dc = cacheGet<DetectCache>("detect", d.plugin.fullName, DETECT_TTL);
+      return !dc || (dc.rulesRev ?? 0) < DETECT_RULES_REV;
+    });
+    if (stale.length > 0) {
+      console.log(`  [N2刷新] 规则版本升级后待重提取 dshEngines 的存量条目: ${stale.length}`);
+      const res = await batchFetchFileText(
+        stale.map((d) => d.plugin.fullName),
+        "package.json",
+        { budgetMs: 6 * 60_000, token: process.env.GITHUB_TOKEN },
+      );
+      let updated = 0;
+      for (const d of stale) {
+        const text = res.map.get(d.plugin.fullName.toLowerCase());
+        if (!text) continue; // 未覆盖（限流/预算/无 package.json）→ 保持原样，下轮再刷
+        const e = extractDshEngines(text);
+        if (e) {
+          d.plugin.install.dshEngines = e.range;
+          d.plugin.install.dshEnginesSource = e.source;
+        } else {
+          delete d.plugin.install.dshEngines;
+          delete d.plugin.install.dshEnginesSource;
+        }
+        updated++;
+        const dc = cacheGet<DetectCache>("detect", d.plugin.fullName, DETECT_TTL);
+        if (dc) {
+          cacheSet<DetectCache>("detect", d.plugin.fullName, {
+            ...dc,
+            rulesRev: DETECT_RULES_REV,
+            dshEngines: e?.range ?? null,
+            dshEnginesSource: e?.source,
+          });
+        }
+      }
+      console.log(
+        `  [N2刷新] 完成：更新 ${updated}/${stale.length} 条（${res.stats.requests} 次请求，${Math.round(res.stats.elapsedMs / 1000)}s` +
+          `${res.stats.budgetExceeded ? "，预算耗尽提前止" : ""}${res.stats.rateLimited ? "，限流提前止" : ""}）`,
+      );
+    }
+  } catch (err) {
+    console.warn(`  [N2刷新] 失败（不阻断主流程，保留原值）: ${(err as Error).message}`);
   }
 
   const market: MarketData = {
