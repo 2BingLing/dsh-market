@@ -1,50 +1,437 @@
 {
-  "generatedAt": "2026-12-29T02:31:17.434Z",
+  "generatedAt": "2026-12-29T18:19:52.588Z",
   "replies": [
     {
       "issueNumbers": [
-        613
+        625
       ],
-      "fullName": "cocolight/dsh-connect-doubaowork",
+      "fullName": "gifts1912/ai-notes-memo-todo-agent-task-manager-notehandoff",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 33
     },
     {
       "issueNumbers": [
-        602
+        626
       ],
-      "fullName": "Rheasilvia/dsh-swarmbeat",
+      "fullName": "gifts1912/markdown-mindmap-inkmap",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        627
+      ],
+      "fullName": "gifts1912/frontend-ui-design-linter-domcraft",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        636
+      ],
+      "fullName": "gifts1912/codebase-architecture-code-graph-dependency-impact-analysis-archlens",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        645
+      ],
+      "fullName": "gifts1912/wechat-markdown-article-format-welayout",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        659
+      ],
+      "fullName": "Chaos-Paradox/dsh-search-proxy",
       "type": "cordis-plugin",
       "stars": 2,
-      "score": 52
+      "score": 58
     },
     {
       "issueNumbers": [
-        605
+        662
       ],
-      "fullName": "ly1311320101/dsh-compaction-tuner",
+      "fullName": "julianbarthel6246-ux/dsh-gih-plugins",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 57
     },
     {
       "issueNumbers": [
-        607
+        660
       ],
-      "fullName": "zgcf1433223/dsh-multiturn-dialogue",
+      "fullName": "gifts1912/citation-impact-report-citefolio",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 37
+      "score": 29
     },
     {
       "issueNumbers": [
-        601
+        661
       ],
-      "fullName": "itamzxm/aios-dsh-context",
+      "fullName": "liuxvsheng/dsh-sidebar-icon-kit",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 35
+    },
+    {
+      "issueNumbers": [
+        628
+      ],
+      "fullName": "gifts1912/ClaimDiff",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        640
+      ],
+      "fullName": "gifts1912/resume-optimizer-jd-match-cvtailor",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        630
+      ],
+      "fullName": "gifts1912/GlotGrid",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        654
+      ],
+      "fullName": "gifts1912/image-photo-viewer-gif-player-psd-raw-pixpeek",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 38
+    },
+    {
+      "issueNumbers": [
+        653
+      ],
+      "fullName": "gifts1912/pdf-word-excel-ppt-docx-wps-office-document-viewer-preview-docpeek",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 38
+    },
+    {
+      "issueNumbers": [
+        655
+      ],
+      "fullName": "gifts1912/video-audio-music-media-player-preview-playpeek",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 38
+    },
+    {
+      "issueNumbers": [
+        658
+      ],
+      "fullName": "xiao-hu-spring/dsh-dsh-kordvane",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 26
+    },
+    {
+      "issueNumbers": [
+        652
+      ],
+      "fullName": "gifts1912/pdf-translator-research-paper-translation-bilingual-paperlucid",
+      "type": "skill",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        657
+      ],
+      "fullName": "untitan/dsh-task-board",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 17
+    },
+    {
+      "issueNumbers": [
+        649
+      ],
+      "fullName": "gifts1912/thesis-defense-ppt-defensedeck",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        651
+      ],
+      "fullName": "gifts1912/product-demo-video-maker-screen-recorder-demoredo",
+      "type": "skill",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        650
+      ],
+      "fullName": "gifts1912/scientific-figure-three-line-table-paperplot",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        656
+      ],
+      "fullName": "gifts1912/video-to-notes-lecture-notes-course-summary-lecturetrace",
+      "type": "skill",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        648
+      ],
+      "fullName": "gifts1912/code-refactoring-regression-guardrail-git-bug-fix-keepfix",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        642
+      ],
+      "fullName": "gifts1912/gongwen-official-document-format-redmast",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        646
+      ],
+      "fullName": "gifts1912/SheetForge",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        647
+      ],
+      "fullName": "gifts1912/PactPulse",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        644
+      ],
+      "fullName": "gifts1912/shenlun-essay-grading-scorelens",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        641
+      ],
+      "fullName": "gifts1912/exam-paper-quiz-builder-exampress",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        643
+      ],
+      "fullName": "gifts1912/grade-analysis-student-comments-gradenote",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        638
+      ],
+      "fullName": "gifts1912/citation-reference-checker-citeproof",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        639
+      ],
+      "fullName": "gifts1912/invoice-duplicate-expense-report-invosift",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        637
+      ],
+      "fullName": "gifts1912/SchemaDock",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        635
+      ],
+      "fullName": "gifts1912/ShipShield",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        634
+      ],
+      "fullName": "gifts1912/undo-delete-file-snapshot-undovault",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        633
+      ],
+      "fullName": "gifts1912/token-cost-budget-limit-tokenlid",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        631
+      ],
+      "fullName": "gifts1912/ProofStage",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        622
+      ],
+      "fullName": "gifts1912/software-copyright-ruanzhu-copyreg",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        629
+      ],
+      "fullName": "gifts1912/ai-chat-history-resume-session-handoff-claude-code-codex-cursor-warmpass",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        632
+      ],
+      "fullName": "gifts1912/WireDag",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        623
+      ],
+      "fullName": "gifts1912/figma-to-code-design-qa-mockmend",
+      "type": "skill",
+      "stars": 1,
+      "score": 61
+    },
+    {
+      "issueNumbers": [
+        624
+      ],
+      "fullName": "gifts1912/payslip-payroll-split-payslice",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        621
+      ],
+      "fullName": "gifts1912/tender-bid-checker-bidmatch",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        620
+      ],
+      "fullName": "gifts1912/thesis-format-word-template-thesisfit",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        617
+      ],
+      "fullName": "gifts1912/multi-platform-content-repurpose-crosspost",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        619
+      ],
+      "fullName": "gifts1912/ai-humanizer-chinese-rewrite-plaintone",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        614
+      ],
+      "fullName": "gifts1912/writing-style-content-analytics-penprint",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        615
+      ],
+      "fullName": "gifts1912/sponsored-script-brief-checker-briefcheck",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
+    },
+    {
+      "issueNumbers": [
+        616
+      ],
+      "fullName": "gifts1912/banned-words-ad-compliance-postguard",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 39
     }
   ]
 }
