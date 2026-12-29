@@ -1,59 +1,50 @@
 {
-  "generatedAt": "2026-12-27T23:04:35.020Z",
+  "generatedAt": "2026-12-29T02:31:17.434Z",
   "replies": [
     {
       "issueNumbers": [
-        600
+        613
       ],
-      "fullName": "realmcu/dsh-honeygui-designer",
+      "fullName": "cocolight/dsh-connect-doubaowork",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        602
+      ],
+      "fullName": "Rheasilvia/dsh-swarmbeat",
+      "type": "cordis-plugin",
+      "stars": 2,
+      "score": 52
+    },
+    {
+      "issueNumbers": [
+        605
+      ],
+      "fullName": "ly1311320101/dsh-compaction-tuner",
       "type": "cordis-plugin",
       "stars": 1,
       "score": 57
     },
     {
       "issueNumbers": [
-        595
+        607
       ],
-      "fullName": "zhangxun-ai/hongyan-mcp",
-      "type": "skill",
-      "stars": 0,
-      "score": 38
-    },
-    {
-      "issueNumbers": [
-        598
-      ],
-      "fullName": "WhitePlusMS/dsh-git-graph",
-      "type": "cordis-plugin",
-      "stars": 11,
-      "score": 75
-    },
-    {
-      "issueNumbers": [
-        599
-      ],
-      "fullName": "Esa-M-JZ/agent-skill-router",
+      "fullName": "zgcf1433223/dsh-multiturn-dialogue",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 37
     },
     {
       "issueNumbers": [
-        597
+        601
       ],
-      "fullName": "setLylToxlx/dsh-idea-check",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 59
-    },
-    {
-      "issueNumbers": [
-        596
-      ],
-      "fullName": "jiwangyihao/dsh-omp-search",
+      "fullName": "itamzxm/aios-dsh-context",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 34
+      "score": 35
     }
   ]
 }
