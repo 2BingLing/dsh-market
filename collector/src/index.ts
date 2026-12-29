@@ -79,8 +79,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  *  modlens/modsearch 等抓错命令的条目随重检自动修正。
  *  rev 5（#538）：代码块围栏按行解析——README 中的 ```text 块曾使全局正则配对错位、
  *  其后所有命令块被吞（dsh-purge install.commands 丢失复发），bump 使空命令的
- *  存量条目随重检恢复（受影响的不止 dsh-purge 一个）。 */
-const DETECT_RULES_REV = 5;
+ *  存量条目随重检恢复（受影响的不止 dsh-purge 一个）。
+ *  rev 6（#603）：extractDshEngines 范围校验改分段正则支持联合范围与预发布——
+ *  `^0.3.0-rc.1 || ^0.4.0-rc.1` 曾被拒导致回退 dev-dep 版本，bump 使误判条目重检恢复。 */
+const DETECT_RULES_REV = 6;
 const DATA_DIR = join(__dirname, "../../data");
 const CONCURRENCY = 10;
 const EXCLUDED_REPOS = new Set([

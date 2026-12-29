@@ -187,7 +187,10 @@ export function satisfiesRange(version: string | null | undefined, range: string
 export function describeRange(range: string | null | undefined): string {
   const raw = (range ?? "").trim();
   if (!raw || raw === "*" || raw === "x" || raw === "X") return "任意版本";
-  const m = /^(>=|>|<=|<|=|==|\^|~)\s*(.+)$/.exec(raw.split("||")[0].trim());
+  // #603 · 联合范围展示完整原文（与 Web formatDshRequirement 同口径）——
+  // 此前只取首段，`^0.3.0-rc.1 || ^0.4.0-rc.1` 会显示成只有 0.3 的要求
+  if (raw.includes("||")) return `DSH ${raw}`;
+  const m = /^(>=|>|<=|<|=|==|\^|~)\s*(.+)$/.exec(raw);
   if (!m) return `DSH ${raw}`;
   const [, op, ver] = m;
   switch (op) {

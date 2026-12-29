@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### 插件端（`@dsh-market/plugin@0.4.28` / `@dsh-market/core@0.4.24`）+ Web + collector
+
+**FIX：含预发布版本的 engines.dsh 联合范围被丢弃、回退成开发依赖版本（#603）**
+
+- **现象**：`Rheasilvia/dsh-swarmbeat` 声明 `engines.dsh = ^0.3.0-rc.1 || ^0.4.0-rc.1`（同时支持 DSH 0.3 和 0.4），市场卡片却显示「需要 DSH 0.3.0-rc.3」——版本来自 `devDependencies`（source = `dev-dep`）。
+- **根因（采集）**：`extractDshEngines` 的 `SAFE_RANGE_RE` 是单一字符集正则，末尾字符类不含 `|` 且要求字母数字结尾 → 任何 `||` 联合范围（尤其含预发布 `-rc.1` 接 `||`）都被判非法 → 丢弃显式 `engines.dsh` 并回退依赖兜底。
+- **修复（采集）**：改为按 `||` 分段、每段由比较子句（运算符 + 版本 token，支持 `-rc.x` 预发布与通配）组成的范围形状正则，支持空格/逗号连接与 `a - b` 连字符区间；零外部依赖（collector 不引传递 semver 包）。
+- **修复（Web 展示）**：`formatDshRequirement` 遇到联合范围（含 `||`）直接展示完整原文（`需要 DSH ^0.3.0-rc.1 || ^0.4.0-rc.1`），不再 `split("||")[0]` 只显示首段。
+- **修复（插件端同源）**：`core/version.ts` 的 `describeRange` 同样改为联合范围展示完整原文；已验证 `satisfiesRange` 本就支持 `||` 联合判定（`0.3.5`、`0.4.0-rc.1` 均判兼容，不误拦安装）。
+- **缓存刷新**：`DETECT_RULES_REV` bump 5 → 6，使误判为 `dev-dep` 的存量条目随全量重检恢复 `engines` 声明。
+- 测试：collector detect 38/38（#603 有/无 devDependencies 两组 + 多段预发布 + 多子句联合）、core version 21/21（describeRange 联合原文 + satisfiesRange 三段判定）、web dsh-compat 2/2（两段在卡片展示文本都可见 + 单段回归）。ui 0.4.28 抬 core 下限 `^0.4.24`。
+
 ### 插件端（`@dsh-market/plugin@0.4.27` / `@dsh-market/core@0.4.23`）
 
 **FIX：官方 @deepseek-ai/* 包被错配到第三方同名条目（#548，installed）**

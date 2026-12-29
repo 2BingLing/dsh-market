@@ -121,6 +121,14 @@ describe("compareVersionsForRange / describeRange", () => {
     expect(describeRange("*")).toBe("任意版本");
     expect(describeRange(null)).toBe("任意版本");
   });
+
+  it("#603 · 联合范围展示完整原文，且 satisfiesRange 对两段都能正确判定（不误拦）", () => {
+    const range = "^0.3.0-rc.1 || ^0.4.0-rc.1";
+    expect(describeRange(range)).toBe("DSH ^0.3.0-rc.1 || ^0.4.0-rc.1");
+    expect(satisfiesRange("0.3.5", range)).toBe(true);
+    expect(satisfiesRange("0.4.0-rc.1", range)).toBe(true);
+    expect(satisfiesRange("0.2.9", range)).toBe(false);
+  });
 });
 
 /** 造一个最小插件（只用到 install 字段） */

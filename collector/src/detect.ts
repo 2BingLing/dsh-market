@@ -225,8 +225,23 @@ export function isCordisPackageJson(content: string | null): boolean {
 /** DSH 宿主包前缀（engines.dsh / 依赖里出现的都是这个 scope） */
 const DSH_PKG_PREFIX = "@deepseek-ai/dsh";
 
-/** 能安全落库的版本范围形状：只接受 semver 范围里常见的字符，防止把奇怪的字符串当范围用 */
-const SAFE_RANGE_RE = /^[v\s]*[0-9xX*^~<>=.|,\s-]*[0-9xX*]+[0-9a-zA-Z.\-+]*$/;
+/**
+ * 能安全落库的版本范围形状（标准 semver 范围语法的保守子集，#603 重写）：
+ * 按 `||` 拆分分支逐段校验——每段由若干比较子句组成（子句 = 可选运算符 + 版本 token），
+ * 子句间用空格/逗号（`>=0.1 <0.2`）或连字符区间（`0.1.0 - 0.2.0`）连接。
+ * 支持预发布段（`-rc.1`）与联合范围（`^0.3.0-rc.1 || ^0.4.0-rc.1`）。
+ *
+ * 旧版单一字符集正则要求「结尾是字母数字」且末尾字符类不含 `|` → 多段联合范围
+ * 无论有无预发布都会被拒（#603：engines.dsh 被丢弃后回退 dev-dep 版本）。
+ * 保持零依赖（collector 未声明 semver 依赖，CI npm ci 环境不能裸引传递包）。
+ */
+const VER_TOKEN = String.raw`(?:v?\d+(?:\.(?:\d+|[xX*])){0,2}(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?|[xX*])`;
+const CLAUSE_TOKEN = String.raw`(?:>=|<=|==|>|<|=|\^|~)?\s*` + VER_TOKEN;
+const RANGE_BRANCH =
+  CLAUSE_TOKEN + String.raw`(?:[\s,]+` + CLAUSE_TOKEN + String.raw`|\s+-\s+` + CLAUSE_TOKEN + String.raw`)*`;
+const SAFE_RANGE_RE = new RegExp(
+  String.raw`^` + RANGE_BRANCH + String.raw`(?:\s*\|\|\s*` + RANGE_BRANCH + String.raw`)*$`,
+);
 
 /**
  * 解析插件声明的 **DSH 宿主版本要求**（N2 · Host-aware 兼容门禁的数据来源）。

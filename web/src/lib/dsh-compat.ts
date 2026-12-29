@@ -10,7 +10,10 @@
 export function formatDshRequirement(range: string | null | undefined): string | null {
   const raw = (range ?? "").trim();
   if (!raw || raw === "*" || raw === "x" || raw === "X") return null;
-  const first = raw.split("||")[0]!.trim();
+  // #603 · 联合范围（`||`）：直接展示完整原文——此前 split("||")[0] 只显示首段，
+  // `^0.3.0-rc.1 || ^0.4.0-rc.1` 会被卡片截成只有 0.3 段，误导用户以为不支持 0.4
+  if (raw.includes("||")) return `需要 DSH ${raw}`;
+  const first = raw;
   const m = /^(>=|>|<=|<|=|==|\^|~)\s*(.+)$/.exec(first);
   if (!m) return `需要 DSH ${raw}`;
   const [, op, ver] = m;

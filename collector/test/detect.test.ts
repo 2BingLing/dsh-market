@@ -332,6 +332,28 @@ describe("extractDshEngines", () => {
     );
     expect(r).toEqual({ range: ">=0.1.5", source: "peer-dep" });
   });
+
+  it("#603 · 含预发布的联合范围不被丢弃：无 devDependencies 与有 devDependencies 两组均优先取 engines", () => {
+    const range = "^0.3.0-rc.1 || ^0.4.0-rc.1";
+    const base = { engines: { dsh: range } };
+    expect(extractDshEngines(pkg({ ...base }))).toEqual({ range, source: "engines" });
+    expect(
+      extractDshEngines(
+        pkg({ ...base, devDependencies: { "@deepseek-ai/dsh-agent": "0.3.0-rc.3" } }),
+      ),
+    ).toEqual({ range, source: "engines" });
+  });
+
+  it("#603 · 多段纯预发布联合范围 / 多子句联合范围同样识别", () => {
+    expect(
+      extractDshEngines(pkg({ engines: { dsh: "0.2.1-rc.3 || 0.2.0-rc.2 || 0.2.1-rc.2" } })),
+    ).toEqual({ range: "0.2.1-rc.3 || 0.2.0-rc.2 || 0.2.1-rc.2", source: "engines" });
+    expect(
+      extractDshEngines(
+        pkg({ engines: { dsh: ">=0.3.0-rc.1 <0.4.0 || ^0.4.0" }, devDependencies: { "@deepseek-ai/dsh": "0.3.0-rc.2" } }),
+      ),
+    ).toEqual({ range: ">=0.3.0-rc.1 <0.4.0 || ^0.4.0", source: "engines" });
+  });
 });
 
 describe("detectRiskyInstall（#165 建议五：市场侧风险标记）", () => {
