@@ -39,6 +39,19 @@ function haystackOf(p: DshPlugin): string {
   );
 }
 
+// 只忽略汉字与英文字母或数字之间的空白，保留单词边界、标点及字段边界。
+const MIXED_QUERY = /[a-z0-9]\s*\p{Script=Han}|\p{Script=Han}\s*[a-z0-9]/u;
+const MIXED_SPACE = /([a-z0-9])\s+(?=\p{Script=Han})|(\p{Script=Han})\s+(?=[a-z0-9])/gu;
+
+function literalMatcher(query: string): (text: string) => boolean {
+  if (!MIXED_QUERY.test(query)) return (text) => text.toLowerCase().includes(query);
+  // 汉字片段保持不变，先用它排除无关字段，避免对整个目录执行替换。
+  const han = query.match(/\p{Script=Han}+/u)![0];
+  const compact = query.replace(MIXED_SPACE, "$1$2");
+  return (text) =>
+    text.includes(han) && text.toLowerCase().replace(MIXED_SPACE, "$1$2").includes(compact);
+}
+
 /** 扩展召回的总量上限 */
 const EXPANDED_CAP = 60;
 /** 强信号（标签精确/名称命中）少于此数时，用简介子串弱信号补位 */
@@ -58,13 +71,14 @@ export function searchWithZhIntent(
   const zh = expandZhQuery(q);
 
   // 1. 主查询快速包含匹配（名称/作者·仓库名/中英简介/标签），名称前缀优先
+  const matches = literalMatcher(ql);
   const main = list.filter(
     (p) =>
-      p.name.toLowerCase().includes(ql) ||
-      p.fullName.toLowerCase().includes(ql) ||
-      (p.descriptionZh ?? "").toLowerCase().includes(ql) ||
-      (p.description ?? "").toLowerCase().includes(ql) ||
-      p.tags.some((t) => t.toLowerCase().includes(ql))
+      matches(p.name) ||
+      matches(p.fullName) ||
+      matches(p.descriptionZh ?? "") ||
+      matches(p.description ?? "") ||
+      p.tags.some(matches)
   );
   main.sort((a, b) => {
     const rank = (p: DshPlugin) =>
