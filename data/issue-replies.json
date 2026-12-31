@@ -1,14 +1,86 @@
 {
-  "generatedAt": "2026-12-30T00:35:06.448Z",
+  "generatedAt": "2026-12-31T00:43:46.427Z",
   "replies": [
     {
       "issueNumbers": [
-        663
+        666
       ],
-      "fullName": "liuxvsheng/dsh-cost-sidebar-tidy",
+      "fullName": "awesome-dsh-plugin/awesome-dsh-plugin",
+      "type": "cordis-plugin",
+      "stars": 27317,
+      "score": 84
+    },
+    {
+      "issueNumbers": [
+        672
+      ],
+      "fullName": "Vocllum/ego-spaces",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 57
+    },
+    {
+      "issueNumbers": [
+        673
+      ],
+      "fullName": "fenix19830717a-sudo/methodology-pack",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 35
+      "score": 26
+    },
+    {
+      "issueNumbers": [
+        671
+      ],
+      "fullName": "julianbarthel6246-ux/dsh-gih-plugins",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        669
+      ],
+      "fullName": "xxyloker/DSH-music-plus",
+      "type": "cordis-plugin",
+      "stars": 1,
+      "score": 58
+    },
+    {
+      "issueNumbers": [
+        670
+      ],
+      "fullName": "xxyloker/DSH-local-ocr-plus",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 36
+    },
+    {
+      "issueNumbers": [
+        668
+      ],
+      "fullName": "gyf1995/dsh-business-analysis-kit",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 37
+    },
+    {
+      "issueNumbers": [
+        667
+      ],
+      "fullName": "xiao-hu-spring/dsh-kordvane",
+      "type": "cordis-plugin",
+      "stars": 0,
+      "score": 26
+    },
+    {
+      "issueNumbers": [
+        664
+      ],
+      "fullName": "xqe-bkflda/dshgo-pntview",
+      "type": "cordis-plugin",
+      "stars": 2,
+      "score": 75
     }
   ]
 }
