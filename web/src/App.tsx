@@ -390,7 +390,8 @@ export default function App() {
   }, [plugins]);
 
   const visible = useMemo(() => {
-    let list = searchResult.list;
+    // 空查询会直接返回 plugins，在副本上排序，保持 Fuse 索引和原数组的下标一致。
+    let list = searchResult.list.slice();
     if (nav === "favorites") list = list.filter((p) => favorites.includes(p.id));
     // 中文分类（单选，词典强信号集合）
     if (zhCat) {
