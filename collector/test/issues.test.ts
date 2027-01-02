@@ -17,12 +17,14 @@ describe("fetchSubmissionRepos · 数据修正", () => {
     const repo = "https://github.com/foo/bar";
     const fetch = vi.spyOn(github, "githubFetch").mockResolvedValueOnce([
       { number: 1, title: "[数据修正] foo/bar", body: repo },
-      { number: 2, title: "[数据修正] foo/bar", body: repo + "\n- **简介**：新版简介" },
+      { number: 2, title: "[数据修正] foo/bar", body: repo + "(必填，如 https://github.com/owner/repo)\n- **简介**：新版简介" },
       { number: 3, title: "[提交插件] foo/bar", body: repo },
       { number: 4, title: "[数据修正] foo/bar", body: repo + "\n作者自述：无" },
     ]);
     try {
-      const meta = (await fetchSubmissionRepos()).get("foo/bar");
+      const repos = await fetchSubmissionRepos();
+      expect(repos.has("owner/repo")).toBe(false);
+      const meta = repos.get("foo/bar");
       expect(meta?.issueNumbers).toEqual([2, 3, 4]);
       expect(meta?.corrections).toMatchObject({ descriptionZh: "新版简介", introByAuthor: null });
     } finally {

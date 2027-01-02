@@ -157,6 +157,13 @@ export function extractRepoFromDataFixText(text: string): string[] {
 /** 解析 `[数据修正]` issue 正文 → 结构化修正指令（未提供任何修正返回空对象） */
 export function extractCorrections(body: string | null): DataCorrections {
   if (!body) return {};
+  // 原模板的提示里也有清空指令、示例命令和标签。只去掉模板提示，保留用户填写的值。
+  body = body
+    .replace("[可多行，放在方括号内即可，如：这是我自己的话，介绍这个插件解决什么问题。]", "")
+    .replace("[修正后的中文简介/文案，可多行]", "")
+    .replace(/（可选，会展示在市场详情页的「作者自述」专区[^）\r\n]*）/g, "")
+    .replace("（可选；不填则保留现有简介）", "")
+    .replace(/\(可选；(?:如过时版本需更新，写|写 `标签：` 后跟)[^)\r\n]*\)/g, "");
   const corr: DataCorrections = {};
   const intro = extractIntro(body);
   if (intro !== undefined) corr.introByAuthor = intro;

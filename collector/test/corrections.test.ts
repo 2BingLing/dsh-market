@@ -78,17 +78,25 @@ describe("extractCorrections · 简介/文案", () => {
     expect(extractCorrections(`- **简介**: [${text}]`)).toEqual({ descriptionZh: text });
   });
 
-  it("官方模板留空的字段不产生修正，只填写简介只更新简介", () => {
-    const template = readFileSync(new URL("../../.github/ISSUE_TEMPLATE/data_fix.md", import.meta.url), "utf8");
-    const body = template.split(/^---\r?$/m)[2]
-      .replace("**GitHub 仓库地址**：", "$&https://github.com/foo/bar");
-    expect(extractCorrections(body)).toEqual({});
-    expect(extractCorrections(body.replace("**简介**：", "$&新版简介"))).toStrictEqual({
+  const template = readFileSync(new URL("../../.github/ISSUE_TEMPLATE/data_fix.md", import.meta.url), "utf8")
+    .split(/^---\r?$/m)[2]
+    .replace("(必填，如 https://github.com/owner/repo)", "https://github.com/foo/bar");
+
+  it("官方模板留空的字段不产生修正，只填写简介或标签只更新对应字段", () => {
+    expect(extractCorrections(template)).toEqual({});
+    expect(extractCorrections(template.replace("**简介**：", "$&新版简介"))).toStrictEqual({
       descriptionZh: "新版简介",
     });
-    expect(extractCorrections(body.replace("**标签**：", "$&图表 / 工具"))).toEqual({
+    expect(extractCorrections(template.replace("**标签**：", "$&图表 / 工具"))).toEqual({
       tagsZh: ["图表", "工具"],
     });
+  });
+
+  it("替换原模板方括号里的正文时保留多行内容，忽略后面的填写说明", () => {
+    const body = template
+      .replace(/\[可多行，[^\]]+\]/, "[我的自述]")
+      .replace("[修正后的中文简介/文案，可多行]", "[第一行\n第二行]");
+    expect(extractCorrections(body)).toEqual({ introByAuthor: "我的自述", descriptionZh: "第一行\n第二行" });
   });
 
   it("简介：[多行] → descriptionZh", () => {
