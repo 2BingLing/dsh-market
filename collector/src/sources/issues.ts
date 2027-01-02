@@ -220,11 +220,13 @@ async function fetchSubmissionReposBy(
       if (!isSubmission) continue;
       counted++;
       const text = `${issue.title}\n${issue.body ?? ""}`;
-      const introByAuthor = extractIntroByAuthor(issue.body ?? null);
       // `[数据修正]` issue 走宽松解析：自由书写的方括号自述（#135 风格）+ 简介修正 + 安装命令修正；
       // 正文常只写反引号包裹的裸 `owner/repo`（如 #135），严格 URL 提取为空时用裸写法兜底
       const isDataFix = DATA_FIX_TITLE_RE.test(issue.title);
       const corrections = isDataFix ? extractCorrections(issue.body ?? null) : undefined;
+      // 自动回复按 issueNumbers 确认成功并关单，不能把空修正与同仓库的有效投稿一起确认。
+      if (corrections && Object.keys(corrections).length === 0) continue;
+      const introByAuthor = isDataFix ? undefined : extractIntroByAuthor(issue.body ?? null);
       const subdirHints = extractSubdirHints(text);
       let fromText = extractRepoFromText(text);
       if (fromText.length === 0 && isDataFix) fromText = extractRepoFromDataFixText(text);

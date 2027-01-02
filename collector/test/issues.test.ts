@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as github from "../src/github.js";
 import {
+  fetchSubmissionRepos,
   extractRepoFromText,
   extractIntroByAuthor,
   extractSubdirHints,
@@ -9,6 +11,25 @@ import {
   SUBMISSION_TITLE_LOOSE_RE,
   SUBMISSION_TITLE_RE,
 } from "../src/sources/issues.js";
+
+describe("fetchSubmissionRepos · 数据修正", () => {
+  it("同一仓库的空修正不进入自动回复队列，保留有效修正和普通投稿", async () => {
+    const repo = "https://github.com/foo/bar";
+    const fetch = vi.spyOn(github, "githubFetch").mockResolvedValueOnce([
+      { number: 1, title: "[数据修正] foo/bar", body: repo },
+      { number: 2, title: "[数据修正] foo/bar", body: repo + "\n- **简介**：新版简介" },
+      { number: 3, title: "[提交插件] foo/bar", body: repo },
+      { number: 4, title: "[数据修正] foo/bar", body: repo + "\n作者自述：无" },
+    ]);
+    try {
+      const meta = (await fetchSubmissionRepos()).get("foo/bar");
+      expect(meta?.issueNumbers).toEqual([2, 3, 4]);
+      expect(meta?.corrections).toMatchObject({ descriptionZh: "新版简介", introByAuthor: null });
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+});
 
 describe("SUBMISSION_TITLE_RE", () => {
   it("识别提交类标题", () => {
