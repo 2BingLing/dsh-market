@@ -1,9 +1,18 @@
 {
-  "generatedAt": "2027-01-01T00:25:54.964Z",
+  "generatedAt": "2027-01-02T00:50:43.425Z",
   "replies": [
     {
       "issueNumbers": [
-        694
+        702
+      ],
+      "fullName": "swswordholy-tech/AgentsChat",
+      "type": "cordis-plugin",
+      "stars": 4,
+      "score": null
+    },
+    {
+      "issueNumbers": [
+        698
       ],
       "fullName": "beacon-ai-labs/dsh-explore",
       "type": "cordis-plugin",
@@ -12,183 +21,39 @@
     },
     {
       "issueNumbers": [
-        693
-      ],
-      "fullName": "exoticknight/dsh-system1",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 35
-    },
-    {
-      "issueNumbers": [
-        691
-      ],
-      "fullName": "lw24-1936/dsh-douyin-game-studio",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 55
-    },
-    {
-      "issueNumbers": [
-        684
-      ],
-      "fullName": "LinXueyuanStdio/dsh-invest",
-      "type": "cordis-plugin",
-      "stars": 14,
-      "score": 75
-    },
-    {
-      "issueNumbers": [
-        690
-      ],
-      "fullName": "yanxiu0614/insite-browser",
-      "type": "cordis-plugin",
-      "stars": 1,
-      "score": 60
-    },
-    {
-      "issueNumbers": [
-        685
+        701
       ],
       "fullName": "julianbarthel6246-ux/dsh-gih-plugins",
       "type": "cordis-plugin",
       "stars": 1,
-      "score": 58
+      "score": 50
     },
     {
       "issueNumbers": [
-        692
+        699
       ],
-      "fullName": "gifts1912/grant-budget-calculator-grantbudget",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        688
-      ],
-      "fullName": "gifts1912/pdf-binder-bookmarks-dossierkit",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        689
-      ],
-      "fullName": "gifts1912/diskradar",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        687
-      ],
-      "fullName": "gifts1912/batchdoc",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        683
-      ],
-      "fullName": "gifts1912/repropack",
+      "fullName": "xhlq-x/dsh-yscreen",
       "type": "cordis-plugin",
       "stars": 0,
       "score": 36
     },
     {
       "issueNumbers": [
-        682
+        700
       ],
-      "fullName": "gifts1912/tutorreply",
+      "fullName": "nihaomengi/dsh-agent-usage-panel",
       "type": "cordis-plugin",
       "stars": 0,
-      "score": 36
+      "score": 34
     },
     {
       "issueNumbers": [
-        681
+        697
       ],
-      "fullName": "gifts1912/projectdefense",
+      "fullName": "realmcu/dsh-honeygui-designer",
       "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        686
-      ],
-      "fullName": "gifts1912/grant-proposal-review-grantproof",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        679
-      ],
-      "fullName": "zexuanl070-del/dsh-intent-interpreter",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        678
-      ],
-      "fullName": "gifts1912/thesissync",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        675
-      ],
-      "fullName": "gifts1912/actioninbox",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
-    },
-    {
-      "issueNumbers": [
-        677
-      ],
-      "fullName": "gifts1912/formulacheck",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        680
-      ],
-      "fullName": "gifts1912/figurebridge",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        676
-      ],
-      "fullName": "gifts1912/labreport",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 36
-    },
-    {
-      "issueNumbers": [
-        674
-      ],
-      "fullName": "gifts1912/runwatch",
-      "type": "cordis-plugin",
-      "stars": 0,
-      "score": 29
+      "stars": 1,
+      "score": null
     }
   ]
 }
