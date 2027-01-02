@@ -29,15 +29,16 @@ const CLEAR_INTRO_RE = /作者自述\s*\*{0,2}\s*[：:]\s*(?:无|删除|清除|�
 const LABELED_INTRO_RE =
   /(?:作者自述|自定义简介|作者自述简介)\s*\*{0,2}\s*[：:]\s*\[([\s\S]*?)\]/;
 const LABELED_INTRO_PLAIN_RE =
-  /(?:作者自述|自定义简介|作者自述简介)\s*\*{0,2}\s*[：:]\s*([^\n\r]+)/;
-const LABELED_DESC_RE = /(?:一句话简介|修正简介|简介|文案|描述)\s*[：:]\s*\[([\s\S]*?)\]/;
-const LABELED_DESC_PLAIN_RE = /(?:一句话简介|修正简介|简介|文案|描述)\s*[：:]\s*([^\n\r]+)/;
+  /(?:作者自述|自定义简介|作者自述简介)\s*\*{0,2}\s*[：:][ \t]*([^\n\r]+)/;
+// 单行值只跳过水平空白，避免模板留空时吞掉下一行字段。
+const LABELED_DESC_RE = /(?:一句话简介|修正简介|简介|文案|描述)(?:\*\*)?\s*[：:]\s*\[([\s\S]*?)\]/;
+const LABELED_DESC_PLAIN_RE = /(?:一句话简介|修正简介|简介|文案|描述)(?:\*\*)?\s*[：:][ \t]*([^\n\r]+)/;
 const BRACKET_RE = /\[([\s\S]*?)\]/g;
 /** 安装命令：优先取 ```sh / ```bash 代码块，其次 `安装命令：`/`安装：` 单行 */
 const INSTALL_BLOCK_RE = /```(?:sh|bash|shell)\s*\n([\s\S]*?)```/g;
-const INSTALL_LINE_RE = /(?:安装命令|安装)\s*\*{0,2}\s*[：:]\s*([^\n\r]+)/;
+const INSTALL_LINE_RE = /(?:安装命令|安装)\s*\*{0,2}\s*[：:][ \t]*([^\n\r]+)/;
 /** 中文标签：`标签：` / `**标签**：` 后单行（可带列表前缀） */
-const LABELED_TAGS_RE = /(?:^|\n)\s*(?:[-*+]\s+)?(?:\*\*)?标签(?:\*\*)?\s*[：:]\s*([^\n\r]+)/;
+const LABELED_TAGS_RE = /(?:^|\n)\s*(?:[-*+]\s+)?(?:\*\*)?标签(?:\*\*)?\s*[：:][ \t]*([^\n\r]+)/;
 
 const FULLNAME_RE = /\b([A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*)\b/g;
 
@@ -58,7 +59,7 @@ function extractIntro(body: string): string | null | undefined {
   // 3) 自由书写兜底（#135 风格：正文里独立的大段方括号文本）——取最长方括号块，
   //    要求含中文且足够长，避免把 `[1]`、补丁链接等噪声当自述
   let best: string | undefined;
-  for (const m of body.matchAll(BRACKET_RE)) {
+  for (const m of body.replace(LABELED_DESC_RE, "").matchAll(BRACKET_RE)) {
     const t = clean(m[1]);
     if (t.length >= 30 && /[\u4e00-\u9fff]/.test(t) && (!best || t.length > best.length)) {
       best = t;
@@ -156,6 +157,13 @@ export function extractRepoFromDataFixText(text: string): string[] {
 /** 解析 `[数据修正]` issue 正文 → 结构化修正指令（未提供任何修正返回空对象） */
 export function extractCorrections(body: string | null): DataCorrections {
   if (!body) return {};
+  // 原模板的提示里也有清空指令、示例命令和标签。只去掉模板提示，保留用户填写的值。
+  body = body
+    .replace("[可多行，放在方括号内即可，如：这是我自己的话，介绍这个插件解决什么问题。]", "")
+    .replace("[修正后的中文简介/文案，可多行]", "")
+    .replace(/（可选，会展示在市场详情页的「作者自述」专区[^）\r\n]*）/g, "")
+    .replace("（可选；不填则保留现有简介）", "")
+    .replace(/\(可选；(?:如过时版本需更新，写|写 `标签：` 后跟)[^)\r\n]*\)/g, "");
   const corr: DataCorrections = {};
   const intro = extractIntro(body);
   if (intro !== undefined) corr.introByAuthor = intro;

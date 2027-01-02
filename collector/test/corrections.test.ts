@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   DATA_FIX_TITLE_RE,
@@ -43,6 +44,7 @@ describe("extractCorrections · 作者自述", () => {
     ].join("\n");
     const c = extractCorrections(body);
     expect(c.introByAuthor).toBe("这是我自己的话，跨行\n第二行");
+    expect(c.descriptionZh).toBe("一个简洁介绍");
   });
 
   it("裸写法单行", () => {
@@ -66,6 +68,37 @@ describe("extractCorrections · 作者自述", () => {
 });
 
 describe("extractCorrections · 简介/文案", () => {
+  it("识别模板加粗的简介字段（#684）", () => {
+    const body = "- **GitHub 仓库地址**：https://github.com/foo/bar\n- **简介**：新版中文简介。";
+    expect(extractCorrections(body)).toEqual({ descriptionZh: "新版中文简介。" });
+  });
+
+  it("长篇方括号简介不同时写入作者自述", () => {
+    const text = "用于整理多个项目的工作台，支持按项目搜索历史会话、查看最近修改的文件，\n也支持导出。";
+    expect(extractCorrections(`- **简介**: [${text}]`)).toEqual({ descriptionZh: text });
+  });
+
+  const template = readFileSync(new URL("../../.github/ISSUE_TEMPLATE/data_fix.md", import.meta.url), "utf8")
+    .split(/^---\r?$/m)[2]
+    .replace("(必填，如 https://github.com/owner/repo)", "https://github.com/foo/bar");
+
+  it("官方模板留空的字段不产生修正，只填写简介或标签只更新对应字段", () => {
+    expect(extractCorrections(template)).toEqual({});
+    expect(extractCorrections(template.replace("**简介**：", "$&新版简介"))).toStrictEqual({
+      descriptionZh: "新版简介",
+    });
+    expect(extractCorrections(template.replace("**标签**：", "$&图表 / 工具"))).toEqual({
+      tagsZh: ["图表", "工具"],
+    });
+  });
+
+  it("替换原模板方括号里的正文时保留多行内容，忽略后面的填写说明", () => {
+    const body = template
+      .replace(/\[可多行，[^\]]+\]/, "[我的自述]")
+      .replace("[修正后的中文简介/文案，可多行]", "[第一行\n第二行]");
+    expect(extractCorrections(body)).toEqual({ introByAuthor: "我的自述", descriptionZh: "第一行\n第二行" });
+  });
+
   it("简介：[多行] → descriptionZh", () => {
     expect(extractCorrections("简介：[这是修正后的\n中文简介]").descriptionZh).toBe(
       "这是修正后的\n中文简介"
